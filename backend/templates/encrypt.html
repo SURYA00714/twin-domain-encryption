@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% block title %}Cipher &amp; Vault — Twin Domain Encryption{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="overline-chip">OPERATIONAL WORKBENCH</span>
+    <h1>Cipher &amp; Encrypted File Vault</h1>
+  </div>
+  <span id="key-pill" class="status-pill status-warn">
+    <span class="dot"></span>
+    <span id="key-text">No Active Keys</span>
+  </span>
+</div>
+
+<section class="pipeline-strip" aria-label="Cryptographic Pipeline">
+  <div class="pipe-node" id="pipe-input">
+    <span class="pipe-tag">STAGE 0</span>
+    <strong>Input Validation</strong>
+    <small>UTF-8 / Binary &le; 20 MB</small>
+  </div>
+  <div class="pipe-arrow" aria-hidden="true">&rarr;</div>
+  <div class="pipe-node" id="pipe-aes">
+    <span class="pipe-tag">DOMAIN A</span>
+    <strong>AES-256-GCM</strong>
+    <small>96-bit Nonce + AAD</small>
+  </div>
+  <div class="pipe-arrow" aria-hidden="true">&rarr;</div>
+  <div class="pipe-node" id="pipe-chacha">
+    <span class="pipe-tag">DOMAIN B</span>
+    <strong>ChaCha20-Poly1305</strong>
+    <small>96-bit Nonce + AAD</small>
+  </div>
+  <div class="pipe-arrow" aria-hidden="true">&rarr;</div>
+  <div class="pipe-node" id="pipe-container">
+    <span class="pipe-tag">OUTPUT</span>
+    <strong>.TDENC Container</strong>
+    <small>Authenticated Binary</small>
+  </div>
+</section>
+
+<nav class="tabs" role="tablist" aria-label="Workbench Tabs">
+  <button class="tab-btn active" role="tab" aria-selected="true" data-tab="keys">1. Key Vault (.tdkey)</button>
+  <button class="tab-btn" role="tab" aria-selected="false" data-tab="messages">2. Message Cipher</button>
+  <button class="tab-btn" role="tab" aria-selected="false" data-tab="files">3. File Vault (.tdenc)</button>
+</nav>
+
+<!-- TAB 1: KEY VAULT -->
+<section id="tab-keys" class="tab-panel active" role="tabpanel">
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Independent 256-Bit Key Pair</h2>
+        <button id="btn-gen-keys" class="btn btn-primary" type="button">Generate Twin Keys</button>
+      </div>
+      <p class="hint">Generated via OS CSPRNG. Keys are held in browser memory only and never stored in SQLite.</p>
+
+      <div class="field">
+        <label for="aes-key">Domain A — AES-256-GCM Key (Base64)</label>
+        <div class="input-group">
+          <input id="aes-key" type="password" autocomplete="off" placeholder="Generate or import a 256-bit key" />
+          <button class="btn btn-ghost btn-sm" type="button" data-toggle="aes-key">Show</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-copy="aes-key">Copy</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="chacha-key">Domain B — ChaCha20-Poly1305 Key (Base64)</label>
+        <div class="input-group">
+          <input id="chacha-key" type="password" autocomplete="off" placeholder="Generate or import a 256-bit key" />
+          <button class="btn btn-ghost btn-sm" type="button" data-toggle="chacha-key">Show</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-copy="chacha-key">Copy</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Scrypt Key Package (.tdkey)</h2>
+      </div>
+      <p class="hint">Export or unlock your twin key pair using Scrypt (N=32768, r=8, p=1) + AES-256-GCM.</p>
+
+      <div class="field">
+        <label for="key-password">Package Passphrase (min 8 chars)</label>
+        <input id="key-password" type="password" autocomplete="new-password" placeholder="Enter strong passphrase..." />
+      </div>
+
+      <div class="action-row">
+        <button id="btn-export-key" class="btn btn-secondary" type="button">Export .tdkey File</button>
+      </div>
+
+      <hr class="divider" />
+
+      <div class="field">
+        <label for="import-key-file">Import Existing .tdkey Package</label>
+        <input id="import-key-file" type="file" accept=".tdkey" />
+      </div>
+      <div class="action-row">
+        <button id="btn-import-key" class="btn btn-primary" type="button">Unlock &amp; Import Keys</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TAB 2: MESSAGE CIPHER -->
+<section id="tab-messages" class="tab-panel" role="tabpanel">
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Encrypt Message</h2>
+        <button id="btn-encrypt-text" class="btn btn-primary" type="button">Encrypt Payload</button>
+      </div>
+      <div class="field">
+        <label for="plain-text">Plaintext UTF-8 Message</label>
+        <textarea id="plain-text" rows="6" placeholder="Enter confidential message to protect..."></textarea>
+      </div>
+      <div class="meta-bar" id="msg-enc-meta">Ready for sequential Domain A &rarr; Domain B encryption.</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Decrypt .tdenc Container</h2>
+        <button id="btn-decrypt-text" class="btn btn-secondary" type="button">Verify &amp; Decrypt</button>
+      </div>
+      <div class="field">
+        <label for="cipher-b64">Encrypted Container (Base64 .tdenc)</label>
+        <textarea id="cipher-b64" rows="6" placeholder="Paste Base64 .tdenc container..."></textarea>
+      </div>
+      <div class="action-row">
+        <button class="btn btn-ghost btn-sm" type="button" data-copy="cipher-b64">Copy Container</button>
+        <button id="btn-clear-msg" class="btn btn-ghost btn-sm" type="button">Clear</button>
+      </div>
+      <div id="decrypted-msg-box" class="output-box hidden">
+        <span class="output-label">VERIFIED PLAINTEXT OUTPUT</span>
+        <pre id="decrypted-msg-text"></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TAB 3: FILE VAULT -->
+<section id="tab-files" class="tab-panel" role="tabpanel">
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Upload &amp; Encrypt File</h2>
+        <span class="badge">MAX 20 MB</span>
+      </div>
+      <div id="drop-zone" class="drop-zone" tabindex="0">
+        <p><strong>Drop any file here</strong> or click to browse</p>
+        <small>TXT, PDF, DOCX, PNG, JPG, ZIP, MP3, MP4 (raw binary AEAD)</small>
+        <input id="upload-file" type="file" />
+      </div>
+      <div id="selected-file-info" class="meta-bar">No file selected.</div>
+      <div class="action-row">
+        <button id="btn-upload-file" class="btn btn-primary" type="button">Encrypt &amp; Store in Vault</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Decrypt Local .tdenc File</h2>
+      </div>
+      <p class="hint">Upload a downloaded <code>.tdenc</code> container with active keys to verify tags and recover original bytes.</p>
+      <div class="field">
+        <label for="decrypt-file">Select .tdenc Container</label>
+        <input id="decrypt-file" type="file" accept=".tdenc" />
+      </div>
+      <div class="action-row">
+        <button id="btn-decrypt-file" class="btn btn-primary" type="button">Verify &amp; Download Original</button>
+      </div>
+      <div id="file-dec-status" class="meta-bar">Awaiting container.</div>
+    </div>
+  </div>
+
+  <div class="panel mt-16">
+    <div class="panel-header">
+      <h2>Encrypted File Vault</h2>
+      <button id="btn-refresh-files" class="btn btn-ghost btn-sm" type="button">Refresh</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Original Filename</th>
+            <th>Type</th>
+            <th>Original Size</th>
+            <th>Encrypted (.tdenc)</th>
+            <th>Created</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="files-tbody">
+          <tr><td colspan="6" class="empty-cell">Loading encrypted vault...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Accessible Delete Confirmation Modal -->
+<div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-card">
+    <h3 id="modal-title">Delete Encrypted File?</h3>
+    <p id="modal-desc">This permanently removes the encrypted <code>.tdenc</code> container from local storage.</p>
+    <div class="modal-actions">
+      <button id="modal-cancel" class="btn btn-ghost" type="button">Cancel</button>
+      <button id="modal-confirm" class="btn btn-danger" type="button">Delete Permanently</button>
+    </div>
+  </div>
+</div>
+{% endblock %}

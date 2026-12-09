@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Twin Domain Encryption{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/app.css" />
+</head>
+<body>
+  <!-- Cybersecurity Route Transition Loader -->
+  <div id="route-loader" class="route-loader is-hidden" aria-hidden="true">
+    <div class="loader-box">
+      <div id="loader-tag" class="loader-tag">[TD_KERNEL] // VERIFYING ROUTE</div>
+      <div class="loader-track"><div class="loader-bar"></div></div>
+      <div class="loader-sub">AES-256-GCM &rarr; CHACHA20-POLY1305</div>
+    </div>
+  </div>
+
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="brand">
+        <span class="brand-glyph" aria-hidden="true">[TD]</span>
+        <span class="brand-text">
+          <strong>TWIN_DOMAIN</strong>
+          <small>AES-256-GCM // CHACHA20-POLY1305</small>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="/" class="nav-link {% if active_page == 'landing' %}active{% endif %}">01. Overview</a>
+        <a href="/encrypt" class="nav-link {% if active_page == 'encrypt' %}active{% endif %}">02. Cipher &amp; Vault</a>
+        <a href="/architecture" class="nav-link {% if active_page == 'architecture' %}active{% endif %}">03. Architecture</a>
+        <a href="/benchmarks" class="nav-link {% if active_page == 'benchmarks' %}active{% endif %}">04. Benchmarks</a>
+      </nav>
+
+      <div class="nav-status">
+        <span id="health-pill" class="status-pill status-neutral">
+          <span class="dot"></span>
+          <span id="health-text">SYNCING...</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>TWIN DOMAIN ENCRYPTION // DUAL-LAYER AEAD SYSTEM</span>
+      <span>LOCALHOST ZERO-TRUST WORKSPACE // MAX PAYLOAD 20 MB</span>
+    </div>
+  </footer>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/static/js/app.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

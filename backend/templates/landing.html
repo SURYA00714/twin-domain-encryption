@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Twin Domain Encryption — Dual-Layer Cryptographic System{% endblock %}
+
+{% block content %}
+<canvas id="cipher-rain-canvas" class="cipher-bg" aria-hidden="true"></canvas>
+<section class="hero-grid">
+  <div class="hero-copy">
+    <div class="overline-chip">DUAL-LAYER AUTHENTICATED ENCRYPTION</div>
+    <h1 class="hero-title">
+      Two Independent Domains.<br />
+      <span class="text-glow">Zero Unverified Plaintext.</span>
+    </h1>
+    <p class="hero-lead">
+      Sequential AEAD protection combining <strong>AES-256-GCM (Domain A)</strong> and
+      <strong>ChaCha20-Poly1305 (Domain B)</strong> with independent 256-bit keys,
+      Scrypt-hardened <code>.tdkey</code> packages, and strict binary <code>.tdenc</code> containers.
+    </p>
+
+    <div class="hero-actions">
+      <a href="/encrypt" class="btn btn-primary btn-lg">Launch Cipher &amp; Vault &rarr;</a>
+      <a href="/architecture" class="btn btn-ghost btn-lg">Inspect Protocol</a>
+    </div>
+
+    <div class="hero-metrics">
+      <div class="metric-cell">
+        <span class="metric-val">2 &times; 256-bit</span>
+        <span class="metric-lbl">Independent Keys</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-val">96-bit</span>
+        <span class="metric-lbl">Fresh CSPRNG Nonces</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-val">Scrypt</span>
+        <span class="metric-lbl">N=32768 Key Wrapping</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="canvas-frame">
+      <canvas id="crypto-3d-canvas" aria-label="Interactive 3D Dual-Domain Cryptographic Core"></canvas>
+      <div class="canvas-hud">
+        <span>CORE_3D // INTERACTIVE</span>
+        <span id="hud-mode">DRAG TO ROTATE &bull; CLICK TO PULSE</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="section-head">
+    <span class="overline-chip">EXECUTION PIPELINE</span>
+    <h2>Sequential Encryption &amp; Reverse-Order Verification</h2>
+  </div>
+
+  <div class="pipeline-strip">
+    <div class="pipe-node">
+      <span class="pipe-tag">01 // INPUT</span>
+      <strong>Payload &amp; Bounds</strong>
+      <small>UTF-8 or Binary &le; 20 MB</small>
+    </div>
+    <div class="pipe-arrow" aria-hidden="true">&rarr;</div>
+    <div class="pipe-node">
+      <span class="pipe-tag">02 // DOMAIN A</span>
+      <strong>AES-256-GCM</strong>
+      <small>256-bit Key_A + 12B Nonce + AAD</small>
+    </div>
+    <div class="pipe-arrow" aria-hidden="true">&rarr;</div>
+    <div class="pipe-node">
+      <span class="pipe-tag">03 // DOMAIN B</span>
+      <strong>ChaCha20-Poly1305</strong>
+      <small>256-bit Key_B + 12B Nonce + AAD</small>
+    </div>
+    <div class="pipe-arrow" aria-hidden="true">&rarr;</div>
+    <div class="pipe-node">
+      <span class="pipe-tag">04 // CONTAINER</span>
+      <strong>.TDENC Binary</strong>
+      <small>Tag-Verified &amp; UUID Stored</small>
+    </div>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="bento-grid">
+    <article class="bento-card bento-wide">
+      <span class="pipe-tag">ZERO KEY PERSISTENCE</span>
+      <h3>SQLite Never Sees Your Keys</h3>
+      <p>
+        Unlike naive storage systems that wrap and store keys inside the database,
+        <strong>Twin Domain Encryption</strong> keeps raw keys and passphrases completely out of SQLite.
+        Keys live in your session or inside password-protected <code>.tdkey</code> files.
+      </p>
+      <a href="/encrypt" class="text-link">Open Key Vault &rarr;</a>
+    </article>
+
+    <article class="bento-card">
+      <span class="pipe-tag">TAMPER REJECTION</span>
+      <h3>Atomic AEAD Integrity</h3>
+      <p>
+        Header version, file UUID, algorithm IDs, and metadata are bound into AEAD Associated Data (AAD).
+        Flipping a single bit triggers immediate <code>HTTP 409</code> rejection.
+      </p>
+      <a href="/architecture" class="text-link">View .TDENC Spec &rarr;</a>
+    </article>
+
+    <article class="bento-card">
+      <span class="pipe-tag">EMPIRICAL DATA</span>
+      <h3>Real Benchmarks</h3>
+      <p>
+        Compare single-layer <code>AES-256-GCM</code>, <code>ChaCha20-Poly1305</code>, and dual-layer
+        <code>Twin-Domain</code> throughput across 10 KB to 20 MB payloads.
+      </p>
+      <a href="/benchmarks" class="text-link">Run Benchmarks &rarr;</a>
+    </article>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/cipher-bg.js"></script>
+<script src="/static/js/core3d.js"></script>
+{% endblock %}

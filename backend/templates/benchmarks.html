@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Benchmarks &amp; Audit — Twin Domain Encryption{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="overline-chip">EMPIRICAL TELEMETRY</span>
+    <h1>Performance Benchmarks &amp; Audit Log</h1>
+  </div>
+  <div class="action-row">
+    <button id="btn-bench-quick" class="btn btn-secondary" type="button">Run Quick (10KB–1MB)</button>
+    <button id="btn-bench-full" class="btn btn-primary" type="button">Run Full (10KB–20MB)</button>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <h2>Throughput Comparison (MB/s)</h2>
+    <span class="badge">time.perf_counter() + tracemalloc</span>
+  </div>
+  <p class="hint">Measured live against identical random payloads for AES-256-GCM, ChaCha20-Poly1305, and sequential Twin-Domain.</p>
+  <div id="bench-chart" class="bench-chart"></div>
+
+  <div class="table-wrap mt-16">
+    <table>
+      <thead>
+        <tr>
+          <th>Mode</th>
+          <th>Payload Size</th>
+          <th>Encrypt (ms)</th>
+          <th>Decrypt (ms)</th>
+          <th>Throughput (MB/s)</th>
+          <th>Peak Mem (MB)</th>
+        </tr>
+      </thead>
+      <tbody id="bench-tbody">
+        <tr><td colspan="6" class="empty-cell">Loading benchmark measurements...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel mt-16">
+  <div class="panel-header">
+    <h2>SQLite Operation Audit Log</h2>
+    <button id="btn-refresh-history" class="btn btn-ghost btn-sm" type="button">Refresh</button>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Operation</th>
+          <th>Configuration</th>
+          <th>Duration (ms)</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="history-tbody">
+        <tr><td colspan="5" class="empty-cell">Loading audit log...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

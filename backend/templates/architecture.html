@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Architecture — Twin Domain Encryption{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="overline-chip">CRYPTOGRAPHIC SPECIFICATION</span>
+    <h1>Dual-Domain Protocol &amp; Container Format</h1>
+  </div>
+  <a href="/encrypt" class="btn btn-primary">Open Workbench &rarr;</a>
+</div>
+
+<div class="grid-2">
+  <div class="panel">
+    <div class="panel-header">
+      <h2>Domain A: AES-256-GCM</h2>
+      <span class="badge">STAGE 1 ENCRYPT</span>
+    </div>
+    <p class="hint">First authenticated encryption layer using NIST SP 800-38D Galois/Counter Mode.</p>
+    <ul class="spec-list">
+      <li><strong>Key Length:</strong> 256-bit (32 bytes) generated via <code>AESGCM.generate_key(256)</code></li>
+      <li><strong>Nonce:</strong> Unique 96-bit (12 bytes) per operation via <code>os.urandom(12)</code></li>
+      <li><strong>Tag:</strong> 128-bit GHASH authentication tag</li>
+      <li><strong>AAD Binding:</strong> <code>MAGIC || VERSION || FILE_ID || ALG_IDS || STAGE_A || METADATA</code></li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <h2>Domain B: ChaCha20-Poly1305</h2>
+      <span class="badge">STAGE 2 ENCRYPT</span>
+    </div>
+    <p class="hint">Second independent authenticated layer encrypting Domain A's complete output.</p>
+    <ul class="spec-list">
+      <li><strong>Key Length:</strong> Independent 256-bit (32 bytes) via <code>ChaCha20Poly1305.generate_key()</code></li>
+      <li><strong>Nonce:</strong> Unique 96-bit (12 bytes) independent from Domain A</li>
+      <li><strong>Tag:</strong> 128-bit Poly1305 MAC tag</li>
+      <li><strong>AAD Binding:</strong> <code>MAGIC || VERSION || FILE_ID || ALG_IDS || STAGE_B || METADATA</code></li>
+    </ul>
+  </div>
+</div>
+
+<div class="panel mt-16">
+  <div class="panel-header">
+    <h2>Versioned Binary Container Layout (<code>.tdenc</code> v1)</h2>
+    <span class="badge">BIG-ENDIAN STRUCT</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Offset</th>
+          <th>Field</th>
+          <th>Size</th>
+          <th>Description &amp; Validation</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="mono">0x00</td><td class="mono">MAGIC</td><td class="mono">5 B</td><td>Fixed ASCII signature <code>TDENC</code></td></tr>
+        <tr><td class="mono">0x05</td><td class="mono">VERSION</td><td class="mono">1 B</td><td>Container format version (must equal <code>0x01</code>)</td></tr>
+        <tr><td class="mono">0x06</td><td class="mono">FILE_ID</td><td class="mono">16 B</td><td>UUIDv4 raw bytes identifying the encrypted object</td></tr>
+        <tr><td class="mono">0x16</td><td class="mono">ALG_A / ALG_B</td><td class="mono">2 B</td><td><code>0x01</code> (AES-256-GCM) and <code>0x02</code> (ChaCha20-Poly1305)</td></tr>
+        <tr><td class="mono">0x18</td><td class="mono">NONCE_A / NONCE_B</td><td class="mono">24 B</td><td>Two independent 96-bit AEAD nonces</td></tr>
+        <tr><td class="mono">0x30</td><td class="mono">META_LEN + META</td><td class="mono">4 B + N</td><td>Uint32 length (max 16 KB) + deterministic UTF-8 JSON metadata</td></tr>
+        <tr><td class="mono">VAR</td><td class="mono">CT_LEN + CIPHERTEXT</td><td class="mono">8 B + M</td><td>Uint64 length (max 25 MB) + Domain B ciphertext &amp; tag</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
