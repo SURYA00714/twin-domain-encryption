@@ -30,7 +30,7 @@ def client(tmp_path):
 
 def test_health_and_security_headers(client):
     test_client, _ = client
-    for route in ("/", "/encrypt", "/architecture", "/benchmarks"):
+    for route in ("/", "/study-guide", "/encrypt", "/architecture", "/benchmarks"):
         ui_resp = test_client.get(route)
         assert ui_resp.status_code == 200
         assert b"TWIN_DOMAIN" in ui_resp.data

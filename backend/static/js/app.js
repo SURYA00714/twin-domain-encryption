@@ -558,6 +558,7 @@ loadHistory();
       e.preventDefault();
       const pageNames = {
         "/": "OVERVIEW",
+        "/study-guide": "STUDY GUIDE",
         "/encrypt": "CIPHER & VAULT",
         "/architecture": "ARCHITECTURE",
         "/benchmarks": "BENCHMARKS",

@@ -105,26 +105,26 @@
   function render(now) {
     ctx.clearRect(0, 0, width, height);
 
-    // Center globe near bottom horizon so upper hemisphere rises dramatically
-    const radius = Math.min(width * 0.44, height * 0.92);
+    // Center globe behind the landing hero
+    const radius = Math.min(width, height) * 0.41;
     const cx = width * 0.5;
-    const cy = height * 0.98;
+    const cy = height * 0.5;
 
     // Atmospheric rim glow behind globe
     const glow = ctx.createRadialGradient(
-      cx + radius * 0.15,
-      cy - radius * 0.35,
-      radius * 0.45,
+      cx + radius * 0.18,
+      cy - radius * 0.25,
+      radius * 0.4,
       cx,
       cy,
-      radius * 1.22
+      radius * 1.25
     );
-    glow.addColorStop(0, "rgba(0, 255, 102, 0.16)");
-    glow.addColorStop(0.55, "rgba(0, 255, 102, 0.06)");
+    glow.addColorStop(0, "rgba(0, 255, 102, 0.14)");
+    glow.addColorStop(0.55, "rgba(0, 255, 102, 0.05)");
     glow.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.arc(cx, cy, radius * 1.22, Math.PI, 0);
+    ctx.arc(cx, cy, radius * 1.25, 0, Math.PI * 2);
     ctx.fill();
 
     // Globe base sphere silhouette + crisp horizon rim

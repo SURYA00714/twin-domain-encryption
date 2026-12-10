@@ -10,6 +10,11 @@ def landing():
     return render_template("landing.html", active_page="landing")
 
 
+@ui_bp.get("/study-guide")
+def study_guide():
+    return render_template("study_guide.html", active_page="study_guide")
+
+
 @ui_bp.get("/encrypt")
 def encrypt_workspace():
     return render_template("encrypt.html", active_page="encrypt")

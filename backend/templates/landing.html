@@ -5,17 +5,22 @@
 {% block content %}
 <canvas id="cipher-rain-canvas" class="cipher-bg" aria-hidden="true"></canvas>
 
-<section class="conicorn-hero conicorn-horizon-layout">
-  <div class="conicorn-copy">
+<!-- Hero with 3D Dotted Globe Behind Copy -->
+<section class="hero-stage">
+  <div class="globe-backdrop" aria-hidden="true">
+    <canvas id="crypto-3d-canvas"></canvas>
+  </div>
+
+  <div class="conicorn-copy hero-foreground">
     <div class="overline-chip">DUAL-LAYER AUTHENTICATED ENCRYPTION</div>
     <h1 class="conicorn-title">
       Two Independent Domains.<br />
       <span class="text-glow">Zero Unverified Plaintext.</span>
     </h1>
     <p class="conicorn-lead">
-      Sequential AEAD protection combining <strong>AES-256-GCM</strong> and
-      <strong>ChaCha20-Poly1305</strong> with independent 256-bit keys and
-      Scrypt-hardened <code>.tdkey</code> packages.
+      Sequential AEAD protection combining <strong>AES-256-GCM (Domain A)</strong> and
+      <strong>ChaCha20-Poly1305 (Domain B)</strong> with independent 256-bit keys,
+      Scrypt-hardened <code>.tdkey</code> packages, and strict binary <code>.tdenc</code> containers.
     </p>
 
     <div class="conicorn-actions">
@@ -23,13 +28,97 @@
       <a href="/architecture" class="btn btn-ghost btn-pill btn-lg">Inspect Protocol</a>
     </div>
   </div>
+</section>
 
-  <div class="globe-horizon-wrap">
-    <canvas id="crypto-3d-canvas" aria-label="Interactive 3D Dotted &amp; ASCII Cryptographic Globe"></canvas>
-    <div class="globe-hud">
-      <span>GLYPH_GLOBE // AEAD_ARCS</span>
-      <span>DRAG TO ROTATE &bull; CLICK TO PULSE</span>
+<!-- Project Details Below Hero -->
+<section class="landing-details">
+  <div class="section-head">
+    <span class="overline-chip">HOW IT PROTECTS YOUR DATA</span>
+    <h2>Sequential Two-Domain Cryptographic Pipeline</h2>
+  </div>
+
+  <div class="pipeline-strip">
+    <div class="pipe-node">
+      <span class="pipe-tag">01 // INPUT</span>
+      <strong>Payload &amp; Bounds</strong>
+      <small>UTF-8 Text or Binary &le; 20 MB</small>
     </div>
+    <div class="pipe-arrow" aria-hidden="true">&rarr;</div>
+    <div class="pipe-node">
+      <span class="pipe-tag">02 // DOMAIN A</span>
+      <strong>AES-256-GCM</strong>
+      <small>256-bit Key A + 96-bit Nonce + AAD</small>
+    </div>
+    <div class="pipe-arrow" aria-hidden="true">&rarr;</div>
+    <div class="pipe-node">
+      <span class="pipe-tag">03 // DOMAIN B</span>
+      <strong>ChaCha20-Poly1305</strong>
+      <small>256-bit Key B + 96-bit Nonce + AAD</small>
+    </div>
+    <div class="pipe-arrow" aria-hidden="true">&rarr;</div>
+    <div class="pipe-node">
+      <span class="pipe-tag">04 // CONTAINER</span>
+      <strong>.TDENC Binary</strong>
+      <small>Tag-Verified &amp; UUID Stored</small>
+    </div>
+  </div>
+
+  <div class="bento-grid mt-16">
+    <article class="bento-card">
+      <span class="pipe-tag">ZERO KEY PERSISTENCE</span>
+      <h3>No Keys in SQLite</h3>
+      <p>
+        Unlike naive apps that wrap and store keys inside the database, Twin Domain Encryption
+        never saves raw keys or passphrases in SQLite. Keys stay with you in <code>.tdkey</code> files.
+      </p>
+    </article>
+
+    <article class="bento-card">
+      <span class="pipe-tag">TAMPER DETECTION</span>
+      <h3>Authenticated Metadata</h3>
+      <p>
+        Container version, UUID, algorithm IDs, and original filename metadata are bound into AEAD
+        Associated Data (AAD). Modifying a single byte triggers immediate <code>HTTP 409</code> rejection.
+      </p>
+    </article>
+
+    <article class="bento-card">
+      <span class="pipe-tag">KEY PORTABILITY</span>
+      <h3>Scrypt .TDKEY Packages</h3>
+      <p>
+        Export both 256-bit keys into a password-protected <code>.tdkey</code> file derived via
+        <code>Scrypt (N=32768, r=8, p=1)</code> and wrapped with <code>AES-256-GCM</code>.
+      </p>
+    </article>
+  </div>
+
+  <div class="bento-grid mt-16">
+    <article class="bento-card">
+      <span class="pipe-tag">TECHNOLOGY STACK</span>
+      <h3>Modern Python &amp; Flask</h3>
+      <p>
+        Built on Python 3.12, Flask 3.1, <code>cryptography</code> 44.0 (OpenSSL-backed AEAD),
+        SQLAlchemy 2.0, SQLite WAL mode, and verified by 25 automated <code>pytest</code> security tests.
+      </p>
+    </article>
+
+    <article class="bento-card">
+      <span class="pipe-tag">FILE &amp; MESSAGE SUPPORT</span>
+      <h3>Byte-for-Byte Recovery</h3>
+      <p>
+        Operates directly on raw bytes for TXT, PDF, DOCX, PNG, JPG, ZIP, MP3, and MP4 files up to 20 MB,
+        plus inline UTF-8 messages, with guaranteed temporary-file cleanup.
+      </p>
+    </article>
+
+    <article class="bento-card">
+      <span class="pipe-tag">RESEARCH BENCHMARKS</span>
+      <h3>Real Empirical Metrics</h3>
+      <p>
+        Measures encryption time, decryption time, MB/s throughput, and peak traced memory across
+        10 KB to 20 MB payloads using <code>time.perf_counter()</code> and <code>tracemalloc</code>.
+      </p>
+    </article>
   </div>
 </section>
 {% endblock %}

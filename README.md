@@ -21,7 +21,8 @@
 - **Scrypt Key Packages (`.tdkey`)**: Export and import key pairs protected by `Scrypt` (`N=32768, r=8, p=1`) + `AES-256-GCM`.
 - **Versioned Binary Container (`.tdenc`)**: Custom big-endian binary format with strict length bounds, AAD metadata binding, and zero unsafe deserialization (`pickle` is never used).
 - **Multi-Page Cybersecurity UI**:
-  - `/` — Landing page with interactive **3D Dual-Domain Cryptographic Core** (`core3d.js`) and top-fading cipher rain (`cipher-bg.js`).
+  - `/` — Centered landing page with interactive **3D Dotted & ASCII Globe with Animated Arcs** behind the hero, top-fading cipher rain, and full project overview.
+  - `/study-guide` — Two-level Study Guide (**Level 1: 10-Year-Old Friendly** first, **Level 2: Detailed Engineering & Viva Reference** second) covering abbreviations, stack, algorithms, SQLite schema, and baseline vs. proposed comparison.
   - `/encrypt` — Operational Key Vault (`.tdkey`), Message Cipher, and Encrypted File Vault (`.tdenc`).
   - `/architecture` — Interactive protocol & `.tdenc` binary byte-offset specification.
   - `/benchmarks` — Live `time.perf_counter()` + `tracemalloc` benchmark runner and SQLite Audit Log.

@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Study Guide — Twin Domain Encryption{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="overline-chip">COMPLETE PROJECT STUDY GUIDE</span>
+    <h1>Twin Domain Encryption — Beginner to Viva</h1>
+  </div>
+  <a href="/encrypt" class="btn btn-primary btn-pill">Try It Live &rarr;</a>
+</div>
+
+<nav class="tabs" role="tablist" aria-label="Study Guide Levels">
+  <button class="tab-btn active" role="tab" aria-selected="true" data-tab="kid">1. Simple Guide (Age 10 Friendly)</button>
+  <button class="tab-btn" role="tab" aria-selected="false" data-tab="pro">2. Detailed Engineering &amp; Viva Guide</button>
+</nav>
+
+<!-- PART 1: 10-YEAR-OLD FRIENDLY GUIDE (FIRST) -->
+<section id="tab-kid" class="tab-panel active" role="tabpanel">
+  <div class="panel">
+    <div class="panel-header">
+      <h2>What is Twin Domain Encryption? (The Two-Safe Analogy)</h2>
+      <span class="badge">LEVEL 1 // SIMPLE</span>
+    </div>
+    <p class="hint">
+      Imagine you have a secret diary or a photo you want to send to your best friend, and you don't want anyone else to peek at it or change a single word.
+    </p>
+    <ul class="spec-list">
+      <li><strong>Step 1 (Safe #1 — AES-256-GCM):</strong> You put your secret inside a super-strong steel safe and lock it with <strong>Key A</strong>. This safe also has a magic wax seal (tag) that breaks if anyone tries to scratch it.</li>
+      <li><strong>Step 2 (Safe #2 — ChaCha20-Poly1305):</strong> You take that whole locked steel safe and put it inside a <em>second</em> different kind of safe (titanium!) and lock it with a completely different <strong>Key B</strong>.</li>
+      <li><strong>Step 3 (Opening It — Reverse Order):</strong> To read the secret, your friend MUST unlock the outer titanium safe first (<strong>Key B</strong>), and then unlock the inner steel safe (<strong>Key A</strong>). If either key is wrong or a thief changed even 1 tiny dot, both safes refuse to open!</li>
+      <li><strong>Step 4 (Key Pouch — .tdkey):</strong> Instead of writing Key A and Key B on a sticky note at the post office (the server database), you put both keys in your own locked pouch (<code>.tdkey</code>) protected by your secret password.</li>
+    </ul>
+  </div>
+
+  <div class="grid-2 mt-16">
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Simple Glossary (No Jargon!)</h2>
+      </div>
+      <ul class="spec-list">
+        <li><strong>Plaintext:</strong> Your normal, readable message or file (like a photo or homework).</li>
+        <li><strong>Ciphertext:</strong> Scrambled gibberish that nobody can read without the keys.</li>
+        <li><strong>Nonce (Number Used Once):</strong> A fresh random sticker number used once per lock so locking the same message twice looks totally different each time.</li>
+        <li><strong>Scrypt:</strong> A password-stretcher that slows down hackers trying to guess your <code>.tdkey</code> password.</li>
+        <li><strong>SQLite Database:</strong> A neat digital notebook on the server that writes down <em>when</em> a file was locked, but <strong>never</strong> writes down your keys or passwords.</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Old Project vs. Our New Project</h2>
+      </div>
+      <ul class="spec-list">
+        <li><strong>Old Project (Baseline):</strong> Used only 1 lock, hid a backup master key in the code, and saved locked keys inside the server's notebook (SQLite).</li>
+        <li><strong>Our New Project:</strong> Uses <strong>2 different locks</strong> in a row, checks that nobody tampered with the filename or data, supports both text &amp; files up to 20 MB, and keeps all keys off the server!</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- PART 2: DETAILED ENGINEERING & VIVA GUIDE (SECOND) -->
+<section id="tab-pro" class="tab-panel" role="tabpanel">
+  <div class="panel">
+    <div class="panel-header">
+      <h2>1. Complete Abbreviations Reference</h2>
+      <span class="badge">LEVEL 2 // VIVA READY</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Abbreviation</th><th>Full Form</th><th>Role in Twin Domain Encryption</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="mono">AES-256-GCM</td><td>Advanced Encryption Standard (256-bit, Galois/Counter Mode)</td><td>Domain A: First AEAD cipher stage (128-bit GHASH tag)</td></tr>
+          <tr><td class="mono">ChaCha20-Poly1305</td><td>ChaCha20 Stream Cipher + Poly1305 MAC</td><td>Domain B: Second independent AEAD cipher stage (RFC 8439)</td></tr>
+          <tr><td class="mono">AEAD</td><td>Authenticated Encryption with Associated Data</td><td>Provides confidentiality + integrity + authenticity in one operation</td></tr>
+          <tr><td class="mono">AAD</td><td>Additional Authenticated Data</td><td>Binds container version, UUID, algorithm IDs, and metadata to the tag</td></tr>
+          <tr><td class="mono">KDF</td><td>Key Derivation Function (Scrypt)</td><td>Derives a 256-bit wrapping key from a user password (`N=32768, r=8, p=1`)</td></tr>
+          <tr><td class="mono">CSPRNG</td><td>Cryptographically Secure Pseudo-Random Number Generator</td><td>Generates 256-bit keys and 96-bit nonces via OS entropy (`os.urandom`)</td></tr>
+          <tr><td class="mono">KEK / ECB</td><td>Key Encryption Key / Electronic Codebook</td><td>Insecure wrapping method (`AES-ECB` + hardcoded KEK) removed from baseline</td></tr>
+          <tr><td class="mono">WAL / FK</td><td>Write-Ahead Logging / Foreign Key</td><td>SQLite concurrency &amp; referential integrity modes enabled in `extensions.py`</td></tr>
+          <tr><td class="mono">CSP / CORS</td><td>Content Security Policy / Cross-Origin Resource Sharing</td><td>HTTP security headers enforced in `backend/app.py`</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid-2 mt-16">
+    <div class="panel">
+      <div class="panel-header">
+        <h2>2. Technology Stack</h2>
+      </div>
+      <ul class="spec-list">
+        <li><strong>Backend:</strong> Python 3.12, Flask 3.1.0, Gunicorn 23.0.0</li>
+        <li><strong>Cryptography:</strong> <code>cryptography==44.0.0</code> (<code>AESGCM</code>, <code>ChaCha20Poly1305</code>, <code>Scrypt</code>)</li>
+        <li><strong>Database:</strong> SQLite 3 (WAL mode + Foreign Keys) via SQLAlchemy 2.0.36 &amp; Flask-SQLAlchemy 3.1.1</li>
+        <li><strong>Testing &amp; Profiling:</strong> <code>pytest==8.3.4</code> (25 tests), <code>time.perf_counter()</code>, <code>tracemalloc</code>, <code>psutil==6.1.0</code></li>
+        <li><strong>Frontend:</strong> Multi-page Jinja2, AMOLED CSS3, Vanilla JS + Custom Canvas 3D Globe</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2>3. Database Schema (Zero Key Storage)</h2>
+      </div>
+      <ul class="spec-list">
+        <li><strong><code>files</code>:</strong> <code>id</code> (UUID PK), <code>original_filename</code>, <code>stored_filename</code> (<code>&lt;uuid&gt;.tdenc</code>), <code>file_extension</code>, <code>original_size</code>, <code>encrypted_size</code>, <code>created_at</code>, <code>storage_status</code>.</li>
+        <li><strong><code>operations</code>:</strong> <code>id</code>, <code>file_id</code> (FK), <code>operation_type</code>, <code>algorithm_configuration</code>, <code>processing_duration</code>, <code>operation_status</code>, <code>timestamp</code>.</li>
+        <li><strong><code>benchmarks</code>:</strong> <code>id</code>, <code>algorithm_mode</code>, <code>file_size</code>, <code>encryption_time</code>, <code>decryption_time</code>, <code>throughput</code>, <code>memory_usage</code>, <code>test_timestamp</code>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="panel mt-16">
+    <div class="panel-header">
+      <h2>4. Existing Baseline vs. Proposed System Comparison</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Aspect</th><th>Existing (<code>Ahminsavage/secure-file-share</code>)</th><th>Proposed (Twin Domain Encryption)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Encryption</td><td>Single-layer AES-GCM (`pycryptodome`), no AAD</td><td>Sequential Dual-Layer: AES-256-GCM &rarr; ChaCha20-Poly1305 with AAD</td></tr>
+          <tr><td>Key Management</td><td>Hardcoded fallback KEK, `AES-ECB` wrapping, keys stored in SQLite</td><td>2 independent 256-bit CSPRNG keys, Scrypt `.tdkey` export, zero keys in DB</td></tr>
+          <tr><td>Storage &amp; Paths</td><td>`secure_filename(name) + ".enc"` (collision overwrite risk)</td><td>UUIDv4 `.tdenc` storage, `realpath` traversal guard, `0600` temp cleanup</td></tr>
+          <tr><td>Container Format</td><td>Raw ciphertext only</td><td>Versioned binary `.tdenc` v1 with magic, version, nonces, and length bounds</td></tr>
+          <tr><td>Error Handling</td><td>`debug=True`, unhandled exceptions leak stack traces</td><td>Centralized `TwinDomainError` hierarchy, safe `HTTP 400/404/409/413/500` JSON</td></tr>
+          <tr><td>Testing &amp; Analytics</td><td>None</td><td>25 automated `pytest` security/functional tests + real empirical benchmarks</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}
