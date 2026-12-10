@@ -5,7 +5,7 @@
 {% block content %}
 <canvas id="cipher-rain-canvas" class="cipher-bg" aria-hidden="true"></canvas>
 
-<section class="conicorn-hero">
+<section class="conicorn-hero conicorn-horizon-layout">
   <div class="conicorn-copy">
     <div class="overline-chip">DUAL-LAYER AUTHENTICATED ENCRYPTION</div>
     <h1 class="conicorn-title">
@@ -14,23 +14,21 @@
     </h1>
     <p class="conicorn-lead">
       Sequential AEAD protection combining <strong>AES-256-GCM</strong> and
-      <strong>ChaCha20-Poly1305</strong> with independent 256-bit keys,
-      Scrypt-hardened <code>.tdkey</code> packages, and strict binary <code>.tdenc</code> containers.
+      <strong>ChaCha20-Poly1305</strong> with independent 256-bit keys and
+      Scrypt-hardened <code>.tdkey</code> packages.
     </p>
 
     <div class="conicorn-actions">
-      <a href="/encrypt" class="btn btn-primary btn-lg">Launch Cipher &amp; Vault &rarr;</a>
-      <a href="/architecture" class="btn btn-ghost btn-lg">Inspect Protocol</a>
+      <a href="/encrypt" class="btn btn-primary btn-pill btn-lg">Launch Cipher &amp; Vault</a>
+      <a href="/architecture" class="btn btn-ghost btn-pill btn-lg">Inspect Protocol</a>
     </div>
   </div>
 
-  <div class="conicorn-core-wrap">
-    <div class="canvas-frame canvas-frame-centered">
-      <canvas id="crypto-3d-canvas" aria-label="Interactive 3D Dual-Domain Cryptographic Core"></canvas>
-      <div class="canvas-hud">
-        <span>CORE_3D // INTERACTIVE</span>
-        <span>DRAG TO ROTATE &bull; CLICK TO PULSE</span>
-      </div>
+  <div class="globe-horizon-wrap">
+    <canvas id="crypto-3d-canvas" aria-label="Interactive 3D Dotted &amp; ASCII Cryptographic Globe"></canvas>
+    <div class="globe-hud">
+      <span>GLYPH_GLOBE // AEAD_ARCS</span>
+      <span>DRAG TO ROTATE &bull; CLICK TO PULSE</span>
     </div>
   </div>
 </section>

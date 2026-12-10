@@ -201,31 +201,39 @@ code { font-family: var(--font-mono); color: var(--green-core); font-size: 0.88e
   color: var(--text-muted);
 }
 
-/* Conicorn-Inspired Centered Landing Page */
-.conicorn-hero {
+/* Conicorn-Inspired Centered Landing Page with Horizon Globe */
+.is-landing .page-container {
+  padding-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.conicorn-horizon-layout {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 36px 0 24px;
-  gap: 32px;
+  padding: 28px 0 0;
+  gap: 20px;
+  min-height: calc(100vh - 140px);
+  justify-content: space-between;
 }
 .conicorn-copy {
   max-width: 760px;
   text-shadow: 0 2px 18px rgba(0, 0, 0, 0.96);
 }
 .conicorn-title {
-  margin: 0 0 18px;
+  margin: 0 0 16px;
   font-family: var(--font-mono);
-  font-size: clamp(2.15rem, 4.4vw, 3.35rem);
-  line-height: 1.1;
+  font-size: clamp(2.1rem, 4.4vw, 3.3rem);
+  line-height: 1.12;
   letter-spacing: -0.03em;
 }
 .conicorn-lead {
-  margin: 0 auto 28px;
-  max-width: 58ch;
+  margin: 0 auto 26px;
+  max-width: 56ch;
   color: var(--text-sub);
-  font-size: 1.05rem;
+  font-size: 1.03rem;
 }
 .conicorn-actions {
   display: flex;
@@ -233,15 +241,33 @@ code { font-family: var(--font-mono); color: var(--green-core); font-size: 0.88e
   justify-content: center;
   gap: 14px;
 }
-.conicorn-core-wrap {
-  width: 100%;
-  display: flex;
-  justify-content: center;
+.btn-pill {
+  border-radius: 9999px;
+  padding: 12px 26px;
 }
-.canvas-frame-centered {
-  width: min(440px, 90vw);
-  aspect-ratio: 1 / 1;
-  box-shadow: 0 0 48px rgba(0, 255, 102, 0.08);
+.globe-horizon-wrap {
+  position: relative;
+  width: min(860px, 96vw);
+  height: clamp(260px, 38vh, 380px);
+  margin-top: auto;
+  overflow: hidden;
+  cursor: grab;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 72%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 72%, rgba(0, 0, 0, 0) 100%);
+}
+.globe-horizon-wrap:active { cursor: grabbing; }
+.globe-horizon-wrap canvas { width: 100%; height: 100%; display: block; }
+.globe-hud {
+  position: absolute;
+  bottom: 12px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text-sub);
+  pointer-events: none;
 }
 
 /* Status Pills */

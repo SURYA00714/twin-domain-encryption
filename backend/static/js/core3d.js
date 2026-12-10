@@ -1,6 +1,9 @@
 /**
- * Interactive 3D Dual-Domain Cryptographic Core (Pure Canvas 3D Projection)
- * Zero external dependencies, clamped DPR <= 2, reduced-motion aware.
+ * Interactive 3D Dotted & Banded-ASCII Horizon Globe with Animated Arcs
+ * - Fibonacci-lattice 3D sphere shaded by a distant directional sun
+ * - Banded ASCII glyphs on lit hemisphere + luminous atmospheric rim
+ * - Animated 3D great-circle data arcs & tilted orbital ring
+ * - Drag-to-rotate with inertia, click-to-pulse, DPR <= 2, zero dependencies
  */
 (() => {
   const canvas = document.getElementById("crypto-3d-canvas");
@@ -12,57 +15,69 @@
   let width = 0;
   let height = 0;
   let dpr = 1;
-  let rotX = 0.35;
-  let rotY = 0.6;
-  let velX = 0.0025;
-  let velY = 0.0045;
+  let rotY = 0.4;
+  let rotX = 0.22;
+  let velY = 0.0028;
+  let velX = 0;
   let dragging = false;
   let lastX = 0;
   let lastY = 0;
   let pulse = 0;
   let rafId = null;
 
-  // Icosahedron vertices & edges for central cryptographic lattice
-  const phi = (1 + Math.sqrt(5)) / 2;
-  const rawVerts = [
-    [-1, phi, 0], [1, phi, 0], [-1, -phi, 0], [1, -phi, 0],
-    [0, -1, phi], [0, 1, phi], [0, -1, -phi], [0, 1, -phi],
-    [phi, 0, -1], [phi, 0, 1], [-phi, 0, -1], [-phi, 0, 1],
-  ].map(([x, y, z]) => {
-    const len = Math.hypot(x, y, z);
-    return [x / len, y / len, z / len];
-  });
+  // Distant sun direction (normalized)
+  const sun = { x: 0.58, y: -0.52, z: 0.62 };
+  const sunLen = Math.hypot(sun.x, sun.y, sun.z);
+  sun.x /= sunLen;
+  sun.y /= sunLen;
+  sun.z /= sunLen;
 
-  const edges = [];
-  for (let i = 0; i < rawVerts.length; i++) {
-    for (let j = i + 1; j < rawVerts.length; j++) {
-      const d = Math.hypot(
-        rawVerts[i][0] - rawVerts[j][0],
-        rawVerts[i][1] - rawVerts[j][1],
-        rawVerts[i][2] - rawVerts[j][2]
-      );
-      if (d < 1.15) edges.push([i, j]);
-    }
+  const ASCII_BANDS = ["·", ":", "+", "*", "#"];
+
+  // Precompute Fibonacci sphere points (zero per-frame allocations)
+  const NUM_POINTS = 720;
+  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+  const points = [];
+  for (let i = 0; i < NUM_POINTS; i++) {
+    const y = 1 - (i / (NUM_POINTS - 1)) * 2;
+    const r = Math.sqrt(Math.max(0, 1 - y * y));
+    const theta = goldenAngle * i;
+    const x = Math.cos(theta) * r;
+    const z = Math.sin(theta) * r;
+    // Slight continental / band clustering using deterministic trig
+    const band = Math.sin(y * 7.5 + Math.cos(theta * 3.0) * 1.4);
+    points.push({ x, y, z, isLand: band > -0.15 });
   }
 
-  // Orbiting Domain A & Domain B ring points
-  const ringPoints = (count, radius, tiltX, tiltZ) => {
-    const pts = [];
-    for (let i = 0; i < count; i++) {
-      const a = (i / count) * Math.PI * 2;
-      let x = Math.cos(a) * radius;
-      let y = Math.sin(a) * radius;
-      let z = 0;
-      // tilt around X
-      const y1 = y * Math.cos(tiltX) - z * Math.sin(tiltX);
-      const z1 = y * Math.sin(tiltX) + z * Math.cos(tiltX);
-      // tilt around Z
-      const x2 = x * Math.cos(tiltZ) - y1 * Math.sin(tiltZ);
-      const y2 = x * Math.sin(tiltZ) + y1 * Math.cos(tiltZ);
-      pts.push([x2, y2, z1]);
-    }
-    return pts;
-  };
+  // Animated 3D arcs between pairs of surface coordinates
+  const arcDefs = [
+    { a: [0.4, 0.7, 0.58], b: [-0.6, 0.45, 0.65], speed: 0.009, offset: 0.0 },
+    { a: [-0.75, 0.2, 0.62], b: [0.5, -0.25, 0.82], speed: 0.007, offset: 0.35 },
+    { a: [0.15, 0.85, 0.5], b: [0.82, 0.1, 0.55], speed: 0.011, offset: 0.65 },
+    { a: [-0.3, 0.78, -0.55], b: [0.45, 0.62, 0.64], speed: 0.008, offset: 0.18 },
+  ].map((arc) => {
+    const norm = (v) => {
+      const l = Math.hypot(v[0], v[1], v[2]);
+      return [v[0] / l, v[1] / l, v[2] / l];
+    };
+    const p0 = norm(arc.a);
+    const p2 = norm(arc.b);
+    const mid = [p0[0] + p2[0], p0[1] + p2[1], p0[2] + p2[2]];
+    const ml = Math.hypot(mid[0], mid[1], mid[2]) || 1;
+    // Elevated control point for curved arc above surface
+    const p1 = [(mid[0] / ml) * 1.38, (mid[1] / ml) * 1.38, (mid[2] / ml) * 1.38];
+    return { p0, p1, p2, speed: arc.speed, offset: arc.offset };
+  });
+
+  // Tilted orbital ring
+  const ringPts = [];
+  for (let i = 0; i < 84; i++) {
+    const a = (i / 84) * Math.PI * 2;
+    const x = Math.cos(a) * 1.24;
+    const y = Math.sin(a) * 1.24 * Math.sin(0.28);
+    const z = Math.sin(a) * 1.24 * Math.cos(0.28);
+    ringPts.push([x, y - 0.05, z]);
+  }
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
@@ -74,79 +89,151 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  function project([x, y, z], rx, ry, scale) {
-    // Rotate Y
-    const x1 = x * Math.cos(ry) - z * Math.sin(ry);
-    const z1 = x * Math.sin(ry) + z * Math.cos(ry);
-    // Rotate X
-    const y2 = y * Math.cos(rx) - z1 * Math.sin(rx);
-    const z2 = y * Math.sin(rx) + z1 * Math.cos(rx);
-    const fov = 3.2 / (3.2 - z2);
-    return {
-      sx: width / 2 + x1 * scale * fov,
-      sy: height / 2 + y2 * scale * fov,
-      depth: z2,
-    };
+  function rotatePoint(x, y, z, rx, ry) {
+    const cosY = Math.cos(ry);
+    const sinY = Math.sin(ry);
+    const x1 = x * cosY - z * sinY;
+    const z1 = x * sinY + z * cosY;
+
+    const cosX = Math.cos(rx);
+    const sinX = Math.sin(rx);
+    const y2 = y * cosX - z1 * sinX;
+    const z2 = y * sinX + z1 * cosX;
+    return [x1, y2, z2];
   }
 
-  function drawRing(pts, rx, ry, scale, color, alpha) {
+  function render(now) {
+    ctx.clearRect(0, 0, width, height);
+
+    // Center globe near bottom horizon so upper hemisphere rises dramatically
+    const radius = Math.min(width * 0.44, height * 0.92);
+    const cx = width * 0.5;
+    const cy = height * 0.98;
+
+    // Atmospheric rim glow behind globe
+    const glow = ctx.createRadialGradient(
+      cx + radius * 0.15,
+      cy - radius * 0.35,
+      radius * 0.45,
+      cx,
+      cy,
+      radius * 1.22
+    );
+    glow.addColorStop(0, "rgba(0, 255, 102, 0.16)");
+    glow.addColorStop(0.55, "rgba(0, 255, 102, 0.06)");
+    glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = glow;
     ctx.beginPath();
-    pts.forEach((p, idx) => {
-      const pr = project(p, rx, ry, scale);
-      if (idx === 0) ctx.moveTo(pr.sx, pr.sy);
-      else ctx.lineTo(pr.sx, pr.sy);
+    ctx.arc(cx, cy, radius * 1.22, Math.PI, 0);
+    ctx.fill();
+
+    // Globe base sphere silhouette + crisp horizon rim
+    const sphereGrad = ctx.createRadialGradient(
+      cx + radius * 0.32,
+      cy - radius * 0.45,
+      radius * 0.1,
+      cx,
+      cy,
+      radius
+    );
+    sphereGrad.addColorStop(0, "rgba(10, 28, 18, 0.92)");
+    sphereGrad.addColorStop(0.75, "rgba(2, 8, 5, 0.98)");
+    sphereGrad.addColorStop(1, "rgba(0, 255, 102, 0.22)");
+    ctx.fillStyle = sphereGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Tilted orbital ring (back half then front half)
+    ctx.beginPath();
+    ringPts.forEach((pt, idx) => {
+      const [rxp, ryp] = rotatePoint(pt[0], pt[1], pt[2], rotX * 0.3, rotY * 0.5);
+      const sx = cx + rxp * radius;
+      const sy = cy + ryp * radius;
+      if (idx === 0) ctx.moveTo(sx, sy);
+      else ctx.lineTo(sx, sy);
     });
     ctx.closePath();
-    ctx.strokeStyle = color;
-    ctx.globalAlpha = alpha;
-    ctx.lineWidth = 1.25;
+    ctx.strokeStyle = "rgba(0, 255, 102, 0.28)";
+    ctx.lineWidth = 1.2;
     ctx.stroke();
-    ctx.globalAlpha = 1;
-  }
 
-  function render(t) {
-    ctx.clearRect(0, 0, width, height);
-    const scale = Math.min(width, height) * 0.25 * (1 + pulse * 0.08);
+    // Draw Dotted + Banded ASCII sphere points
+    ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
 
-    // Draw Domain A & Domain B orbital shields
-    const ringA = ringPoints(48, 1.48, 0.9, 0.35);
-    const ringB = ringPoints(48, 1.72, -0.85, -0.45);
-    drawRing(ringA, rotX + t * 0.0004, rotY - t * 0.0006, scale, "#00ff66", 0.45);
-    drawRing(ringB, rotX - t * 0.0005, rotY + t * 0.0005, scale, "#10b981", 0.28);
+    for (let i = 0; i < NUM_POINTS; i++) {
+      const p = points[i];
+      const [x, y, z] = rotatePoint(p.x, p.y, p.z, rotX, rotY);
+      if (z < -0.08) continue; // cull back hemisphere
 
-    // Project lattice vertices
-    const projected = rawVerts.map((v) => project(v, rotX, rotY, scale));
+      const sx = cx + x * radius;
+      const sy = cy + y * radius;
+      if (sy > height + 10) continue;
 
-    // Draw edges with depth shading
-    for (const [i, j] of edges) {
-      const a = projected[i];
-      const b = projected[j];
-      const avgDepth = (a.depth + b.depth) * 0.5;
-      const alpha = Math.max(0.18, Math.min(0.95, 0.52 + avgDepth * 0.35));
-      ctx.beginPath();
-      ctx.moveTo(a.sx, a.sy);
-      ctx.lineTo(b.sx, b.sy);
-      ctx.strokeStyle = `rgba(0, 255, 102, ${alpha.toFixed(2)})`;
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
+      // Distant sun lambertian illumination
+      const light = Math.max(0, x * sun.x + y * sun.y + z * sun.z);
+      const rim = Math.pow(1 - Math.max(0, z), 2.4);
+      const intensity = Math.min(1, light * 0.85 + rim * 0.45 + pulse * 0.25);
+
+      if (p.isLand && intensity > 0.22) {
+        const glyphIdx = Math.min(
+          ASCII_BANDS.length - 1,
+          Math.floor(intensity * ASCII_BANDS.length)
+        );
+        ctx.fillStyle = `rgba(0, 255, 102, ${(0.28 + intensity * 0.72).toFixed(2)})`;
+        ctx.fillText(ASCII_BANDS[glyphIdx], sx, sy);
+      } else {
+        ctx.fillStyle = `rgba(0, 255, 102, ${(0.08 + intensity * 0.32).toFixed(2)})`;
+        ctx.fillRect(sx - 1, sy - 1, 2, 2);
+      }
     }
 
-    // Draw glowing nodes
-    for (const p of projected) {
-      const r = Math.max(2, 3.2 + p.depth * 1.4);
+    // Draw Animated Great-Circle Arcs & Traveling Data Packets
+    const tSec = now * 0.001;
+    for (const arc of arcDefs) {
+      const [x0, y0, z0] = rotatePoint(...arc.p0, rotX, rotY);
+      const [x1, y1, z1] = rotatePoint(...arc.p1, rotX, rotY);
+      const [x2, y2, z2] = rotatePoint(...arc.p2, rotX, rotY);
+      if (z0 < -0.2 && z2 < -0.2) continue;
+
+      const sx0 = cx + x0 * radius, sy0 = cy + y0 * radius;
+      const sx1 = cx + x1 * radius, sy1 = cy + y1 * radius;
+      const sx2 = cx + x2 * radius, sy2 = cy + y2 * radius;
+
       ctx.beginPath();
-      ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2);
-      ctx.fillStyle = p.depth > 0 ? "#00ff66" : "#065f46";
-      ctx.fill();
+      ctx.moveTo(sx0, sy0);
+      ctx.quadraticCurveTo(sx1, sy1, sx2, sy2);
+      ctx.strokeStyle = "rgba(0, 255, 102, 0.36)";
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+
+      // Animated packet along quadratic bezier
+      const u = (tSec * arc.speed * 18 + arc.offset) % 1;
+      const inv = 1 - u;
+      const px = inv * inv * sx0 + 2 * inv * u * sx1 + u * u * sx2;
+      const py = inv * inv * sy0 + 2 * inv * u * sy1 + u * u * sy2;
+
+      if (py <= height) {
+        ctx.beginPath();
+        ctx.arc(px, py, 2.8 + pulse * 1.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#00ff66";
+        ctx.fill();
+      }
     }
 
     if (!dragging && !reducedMotion) {
-      rotX += velX;
       rotY += velY;
+      rotX += velX;
+      velX *= 0.94;
+      velY = velY * 0.98 + 0.0028 * 0.02;
     }
-    if (pulse > 0) pulse *= 0.92;
+    if (pulse > 0.01) pulse *= 0.92;
 
-    if (!reducedMotion) {
+    if (!reducedMotion && !document.hidden) {
+      rafId = requestAnimationFrame(render);
+    } else if (!reducedMotion) {
       rafId = requestAnimationFrame(render);
     }
   }
@@ -161,8 +248,10 @@
     if (!dragging) return;
     const dx = e.clientX - lastX;
     const dy = e.clientY - lastY;
-    rotY += dx * 0.008;
-    rotX += dy * 0.008;
+    velY = dx * 0.004;
+    velX = dy * 0.003;
+    rotY += velY;
+    rotX = Math.max(-0.55, Math.min(0.65, rotX + velX));
     lastX = e.clientX;
     lastY = e.clientY;
   });
@@ -173,5 +262,9 @@
   });
 
   resize();
-  render(0);
+  if (reducedMotion) {
+    render(0);
+  } else {
+    rafId = requestAnimationFrame(render);
+  }
 })();
