@@ -36,6 +36,18 @@
   <div class="grid-2 mt-16">
     <div class="panel">
       <div class="panel-header">
+        <h2>How Alice Sends a Secret Photo to Bob</h2>
+      </div>
+      <ul class="spec-list">
+        <li><strong>1. Make Keys:</strong> Alice clicks <em>Generate Twin Keys</em> to create Key A and Key B.</li>
+        <li><strong>2. Lock the Photo:</strong> Alice uploads <code>vacation.png</code>. The system locks it with Key A, then locks it again with Key B, creating <code>vacation.png.tdenc</code>.</li>
+        <li><strong>3. Pack the Keys:</strong> Alice exports Key A + Key B into <code>keys.tdkey</code> locked with a secret password she tells Bob in person.</li>
+        <li><strong>4. Unlock:</strong> Bob unlocks <code>keys.tdkey</code>, uploads <code>vacation.png.tdenc</code>, and gets the exact original photo back!</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
         <h2>Simple Glossary (No Jargon!)</h2>
       </div>
       <ul class="spec-list">
@@ -46,16 +58,16 @@
         <li><strong>SQLite Database:</strong> A neat digital notebook on the server that writes down <em>when</em> a file was locked, but <strong>never</strong> writes down your keys or passwords.</li>
       </ul>
     </div>
+  </div>
 
-    <div class="panel">
-      <div class="panel-header">
-        <h2>Old Project vs. Our New Project</h2>
-      </div>
-      <ul class="spec-list">
-        <li><strong>Old Project (Baseline):</strong> Used only 1 lock, hid a backup master key in the code, and saved locked keys inside the server's notebook (SQLite).</li>
-        <li><strong>Our New Project:</strong> Uses <strong>2 different locks</strong> in a row, checks that nobody tampered with the filename or data, supports both text &amp; files up to 20 MB, and keeps all keys off the server!</li>
-      </ul>
+  <div class="panel mt-16">
+    <div class="panel-header">
+      <h2>Old Project vs. Our New Project</h2>
     </div>
+    <ul class="spec-list">
+      <li><strong>Old Project (Baseline):</strong> Used only 1 lock, hid a backup master key in the code, and saved locked keys inside the server's notebook (SQLite).</li>
+      <li><strong>Our New Project:</strong> Uses <strong>2 different locks</strong> in a row, checks that nobody tampered with the filename or data, supports both text &amp; files up to 20 MB, and keeps all keys off the server!</li>
+    </ul>
   </div>
 </section>
 
@@ -76,11 +88,12 @@
           <tr><td class="mono">ChaCha20-Poly1305</td><td>ChaCha20 Stream Cipher + Poly1305 MAC</td><td>Domain B: Second independent AEAD cipher stage (RFC 8439)</td></tr>
           <tr><td class="mono">AEAD</td><td>Authenticated Encryption with Associated Data</td><td>Provides confidentiality + integrity + authenticity in one operation</td></tr>
           <tr><td class="mono">AAD</td><td>Additional Authenticated Data</td><td>Binds container version, UUID, algorithm IDs, and metadata to the tag</td></tr>
-          <tr><td class="mono">KDF</td><td>Key Derivation Function (Scrypt)</td><td>Derives a 256-bit wrapping key from a user password (`N=32768, r=8, p=1`)</td></tr>
-          <tr><td class="mono">CSPRNG</td><td>Cryptographically Secure Pseudo-Random Number Generator</td><td>Generates 256-bit keys and 96-bit nonces via OS entropy (`os.urandom`)</td></tr>
-          <tr><td class="mono">KEK / ECB</td><td>Key Encryption Key / Electronic Codebook</td><td>Insecure wrapping method (`AES-ECB` + hardcoded KEK) removed from baseline</td></tr>
-          <tr><td class="mono">WAL / FK</td><td>Write-Ahead Logging / Foreign Key</td><td>SQLite concurrency &amp; referential integrity modes enabled in `extensions.py`</td></tr>
-          <tr><td class="mono">CSP / CORS</td><td>Content Security Policy / Cross-Origin Resource Sharing</td><td>HTTP security headers enforced in `backend/app.py`</td></tr>
+          <tr><td class="mono">KDF</td><td>Key Derivation Function (Scrypt)</td><td>Derives a 256-bit wrapping key from a user password (<code>N=32768, r=8, p=1</code>)</td></tr>
+          <tr><td class="mono">CSPRNG</td><td>Cryptographically Secure Pseudo-Random Number Generator</td><td>Generates 256-bit keys and 96-bit nonces via OS entropy (<code>os.urandom</code>)</td></tr>
+          <tr><td class="mono">KEK / ECB</td><td>Key Encryption Key / Electronic Codebook</td><td>Insecure wrapping method (<code>AES-ECB</code> + hardcoded KEK) removed from baseline</td></tr>
+          <tr><td class="mono">WAL / FK</td><td>Write-Ahead Logging / Foreign Key</td><td>SQLite concurrency &amp; referential integrity modes enabled in <code>extensions.py</code></td></tr>
+          <tr><td class="mono">CSP / CORS</td><td>Content Security Policy / Cross-Origin Resource Sharing</td><td>HTTP security headers enforced in <code>backend/app.py</code></td></tr>
+          <tr><td class="mono">UUIDv4</td><td>Universally Unique Identifier (Version 4)</td><td>Collision-free storage identifier preventing filename overwrites</td></tr>
         </tbody>
       </table>
     </div>
@@ -89,7 +102,7 @@
   <div class="grid-2 mt-16">
     <div class="panel">
       <div class="panel-header">
-        <h2>2. Technology Stack</h2>
+        <h2>2. Technology Stack &amp; Architecture</h2>
       </div>
       <ul class="spec-list">
         <li><strong>Backend:</strong> Python 3.12, Flask 3.1.0, Gunicorn 23.0.0</li>
@@ -122,15 +135,26 @@
           <tr><th>Aspect</th><th>Existing (<code>Ahminsavage/secure-file-share</code>)</th><th>Proposed (Twin Domain Encryption)</th></tr>
         </thead>
         <tbody>
-          <tr><td>Encryption</td><td>Single-layer AES-GCM (`pycryptodome`), no AAD</td><td>Sequential Dual-Layer: AES-256-GCM &rarr; ChaCha20-Poly1305 with AAD</td></tr>
-          <tr><td>Key Management</td><td>Hardcoded fallback KEK, `AES-ECB` wrapping, keys stored in SQLite</td><td>2 independent 256-bit CSPRNG keys, Scrypt `.tdkey` export, zero keys in DB</td></tr>
-          <tr><td>Storage &amp; Paths</td><td>`secure_filename(name) + ".enc"` (collision overwrite risk)</td><td>UUIDv4 `.tdenc` storage, `realpath` traversal guard, `0600` temp cleanup</td></tr>
-          <tr><td>Container Format</td><td>Raw ciphertext only</td><td>Versioned binary `.tdenc` v1 with magic, version, nonces, and length bounds</td></tr>
-          <tr><td>Error Handling</td><td>`debug=True`, unhandled exceptions leak stack traces</td><td>Centralized `TwinDomainError` hierarchy, safe `HTTP 400/404/409/413/500` JSON</td></tr>
-          <tr><td>Testing &amp; Analytics</td><td>None</td><td>25 automated `pytest` security/functional tests + real empirical benchmarks</td></tr>
+          <tr><td>Encryption</td><td>Single-layer AES-GCM (<code>pycryptodome</code>), no AAD</td><td>Sequential Dual-Layer: AES-256-GCM &rarr; ChaCha20-Poly1305 with AAD</td></tr>
+          <tr><td>Key Management</td><td>Hardcoded fallback KEK, <code>AES-ECB</code> wrapping, keys stored in SQLite</td><td>2 independent 256-bit CSPRNG keys, Scrypt <code>.tdkey</code> export, zero keys in DB</td></tr>
+          <tr><td>Storage &amp; Paths</td><td><code>secure_filename(name) + ".enc"</code> (collision overwrite risk)</td><td>UUIDv4 <code>.tdenc</code> storage, <code>realpath</code> traversal guard, <code>0600</code> temp cleanup</td></tr>
+          <tr><td>Container Format</td><td>Raw ciphertext only</td><td>Versioned binary <code>.tdenc</code> v1 with magic, version, nonces, and length bounds</td></tr>
+          <tr><td>Error Handling</td><td><code>debug=True</code>, unhandled exceptions leak stack traces</td><td>Centralized <code>TwinDomainError</code> hierarchy, safe <code>HTTP 400/404/409/413/500</code> JSON</td></tr>
+          <tr><td>Testing &amp; Analytics</td><td>None</td><td>25 automated <code>pytest</code> security/functional tests + real empirical benchmarks</td></tr>
         </tbody>
       </table>
     </div>
+  </div>
+
+  <div class="panel mt-16">
+    <div class="panel-header">
+      <h2>5. Viva Examination Q&amp;A</h2>
+    </div>
+    <ul class="spec-list">
+      <li><strong>Q: Why use both AES-256-GCM and ChaCha20-Poly1305 sequentially?</strong><br />A: They belong to distinct cipher families (SPN block cipher vs. ARX stream cipher) with independent 256-bit keys and 128-bit AEAD tags, providing defense-in-depth without chaotic-map claims.</li>
+      <li><strong>Q: What happens if a user loses their <code>.tdkey</code> file or passphrase?</strong><br />A: Decryption is permanently impossible because the server never stores raw keys or passwords in SQLite.</li>
+      <li><strong>Q: Why cap uploads at 20 MB initially?</strong><br />A: Standard AEAD verifies the entire tag before releasing plaintext; capping at 20 MB prevents memory exhaustion until authenticated chunked streaming is added.</li>
+    </ul>
   </div>
 </section>
 {% endblock %}
