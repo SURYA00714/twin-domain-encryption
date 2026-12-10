@@ -477,6 +477,56 @@ refreshFiles();
 loadBenchmarks();
 loadHistory();
 
+/* Left-Side Collapsible Navigation Panel (Cursor + Click + Escape) */
+(() => {
+  const zone = $("side-nav-zone");
+  const toggle = $("side-nav-toggle");
+  const closeBtn = $("side-nav-close");
+  const nav = $("side-nav");
+  if (!zone || !toggle || !nav) return;
+
+  let pinned = false;
+  let closeTimer = null;
+
+  function setOpen(open) {
+    zone.classList.toggle("is-open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+    nav.setAttribute("aria-hidden", String(!open));
+  }
+
+  toggle.addEventListener("click", () => {
+    pinned = true;
+    setOpen(true);
+  });
+
+  toggle.addEventListener("mouseenter", () => {
+    clearTimeout(closeTimer);
+    setOpen(true);
+  });
+
+  zone.addEventListener("mouseleave", () => {
+    if (!pinned) {
+      closeTimer = setTimeout(() => setOpen(false), 180);
+    }
+  });
+
+  zone.addEventListener("mouseenter", () => {
+    clearTimeout(closeTimer);
+  });
+
+  closeBtn?.addEventListener("click", () => {
+    pinned = false;
+    setOpen(false);
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && zone.classList.contains("is-open")) {
+      pinned = false;
+      setOpen(false);
+    }
+  });
+})();
+
 /* Cybersecurity Route Transition Loader */
 (() => {
   const loader = $("route-loader");

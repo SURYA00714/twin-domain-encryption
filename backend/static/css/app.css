@@ -70,21 +70,178 @@ code { font-family: var(--font-mono); color: var(--green-core); font-size: 0.88e
 .brand-text strong { display: block; font-family: var(--font-mono); font-size: 0.98rem; letter-spacing: 0.04em; }
 .brand-text small { display: block; font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-sub); }
 
-.nav-links { display: flex; flex-wrap: wrap; gap: 6px; }
-.nav-link {
+/* Left-Side Collapsible Navigation Panel (Cursor-Interactable) */
+.side-nav-zone {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  z-index: 70;
+  pointer-events: none;
+}
+
+.side-nav-handle {
+  position: fixed;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 7px;
+  background: rgba(5, 9, 7, 0.94);
+  border: 1px solid var(--border-bright);
+  border-left: none;
+  border-radius: 0 8px 8px 0;
+  color: var(--green-core);
+  cursor: pointer;
   font-family: var(--font-mono);
-  font-size: 0.82rem;
-  color: var(--text-sub);
-  padding: 7px 12px;
-  border-radius: 6px;
+  transition: background 0.18s ease, box-shadow 0.18s ease, opacity 0.2s ease;
+}
+.side-nav-handle:hover {
+  background: var(--bg-elevated);
+  box-shadow: 0 0 18px var(--green-glow);
+}
+.handle-bars {
+  width: 3px;
+  height: 22px;
+  border-radius: 2px;
+  background: var(--green-core);
+  box-shadow: 0 0 8px var(--green-core);
+}
+.handle-label {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-size: 0.65rem;
+  letter-spacing: 0.16em;
+  font-weight: 700;
+}
+
+.side-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 268px;
+  height: 100vh;
+  background: rgba(3, 6, 4, 0.97);
+  border-right: 1px solid var(--border-bright);
+  box-shadow: 12px 0 40px rgba(0, 0, 0, 0.85);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 16px;
+  transform: translateX(-100%);
+  transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: auto;
+}
+.side-nav-zone.is-open .side-nav {
+  transform: translateX(0);
+}
+.side-nav-zone.is-open .side-nav-handle {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.side-nav-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-dim);
+}
+.side-nav-title {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--green-core);
+  letter-spacing: 0.08em;
+}
+.side-nav-links {
+  display: grid;
+  gap: 8px;
+  margin: 24px 0 auto;
+}
+.side-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: 8px;
   border: 1px solid transparent;
+  color: var(--text-sub);
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
   transition: all 0.15s ease;
 }
-.nav-link:hover { color: var(--text-main); border-color: var(--border-dim); background: var(--bg-surface); }
-.nav-link.active {
+.side-link:hover {
+  color: var(--text-main);
+  background: var(--bg-elevated);
+  border-color: var(--border-dim);
+}
+.side-link.active {
   color: var(--green-core);
   background: var(--green-soft);
   border-color: var(--border-bright);
+}
+.side-idx {
+  font-size: 0.72rem;
+  color: var(--green-core);
+  opacity: 0.75;
+}
+.side-nav-foot {
+  border-top: 1px solid var(--border-dim);
+  padding-top: 14px;
+  display: grid;
+  gap: 4px;
+}
+.side-nav-foot small {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+/* Conicorn-Inspired Centered Landing Page */
+.conicorn-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 36px 0 24px;
+  gap: 32px;
+}
+.conicorn-copy {
+  max-width: 760px;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.96);
+}
+.conicorn-title {
+  margin: 0 0 18px;
+  font-family: var(--font-mono);
+  font-size: clamp(2.15rem, 4.4vw, 3.35rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.conicorn-lead {
+  margin: 0 auto 28px;
+  max-width: 58ch;
+  color: var(--text-sub);
+  font-size: 1.05rem;
+}
+.conicorn-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+.conicorn-core-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+.canvas-frame-centered {
+  width: min(440px, 90vw);
+  aspect-ratio: 1 / 1;
+  box-shadow: 0 0 48px rgba(0, 255, 102, 0.08);
 }
 
 /* Status Pills */

@@ -6,7 +6,7 @@
   <title>{% block title %}Twin Domain Encryption{% endblock %}</title>
   <link rel="stylesheet" href="/static/css/app.css" />
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
   <!-- Cybersecurity Route Transition Loader -->
   <div id="route-loader" class="route-loader is-hidden" aria-hidden="true">
     <div class="loader-box">
@@ -16,6 +16,47 @@
     </div>
   </div>
 
+  <!-- Left-Side Collapsible Navigation Panel (Cursor-Interactable) -->
+  <div id="side-nav-zone" class="side-nav-zone" aria-label="Navigation Drawer">
+    <button id="side-nav-toggle" class="side-nav-handle" type="button" aria-expanded="false" aria-controls="side-nav" title="Open Navigation Panel">
+      <span class="handle-bars" aria-hidden="true"></span>
+      <span class="handle-label">MENU</span>
+    </button>
+
+    <aside id="side-nav" class="side-nav" aria-hidden="true">
+      <div class="side-nav-head">
+        <span class="side-nav-title">[TD_NAV] // ROUTES</span>
+        <button id="side-nav-close" class="btn btn-ghost btn-sm" type="button" aria-label="Close Navigation">&times;</button>
+      </div>
+
+      <nav class="side-nav-links">
+        <a href="/" class="side-link {% if active_page == 'landing' %}active{% endif %}">
+          <span class="side-idx">01</span>
+          <span>Overview</span>
+        </a>
+        <a href="/encrypt" class="side-link {% if active_page == 'encrypt' %}active{% endif %}">
+          <span class="side-idx">02</span>
+          <span>Cipher &amp; Vault</span>
+        </a>
+        <a href="/architecture" class="side-link {% if active_page == 'architecture' %}active{% endif %}">
+          <span class="side-idx">03</span>
+          <span>Architecture</span>
+        </a>
+        <a href="/benchmarks" class="side-link {% if active_page == 'benchmarks' %}active{% endif %}">
+          <span class="side-idx">04</span>
+          <span>Benchmarks</span>
+        </a>
+      </nav>
+
+      <div class="side-nav-foot">
+        <span class="pipe-tag">AEAD PIPELINE</span>
+        <small>AES-256-GCM &rarr; ChaCha20-Poly1305</small>
+        <small>Zero Key Persistence // 20 MB Max</small>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Minimal Top Command Bar (No multi-page shortcut clutter) -->
   <header class="navbar">
     <div class="nav-inner">
       <a href="/" class="brand">
@@ -25,13 +66,6 @@
           <small>AES-256-GCM // CHACHA20-POLY1305</small>
         </span>
       </a>
-
-      <nav class="nav-links" aria-label="Primary Navigation">
-        <a href="/" class="nav-link {% if active_page == 'landing' %}active{% endif %}">01. Overview</a>
-        <a href="/encrypt" class="nav-link {% if active_page == 'encrypt' %}active{% endif %}">02. Cipher &amp; Vault</a>
-        <a href="/architecture" class="nav-link {% if active_page == 'architecture' %}active{% endif %}">03. Architecture</a>
-        <a href="/benchmarks" class="nav-link {% if active_page == 'benchmarks' %}active{% endif %}">04. Benchmarks</a>
-      </nav>
 
       <div class="nav-status">
         <span id="health-pill" class="status-pill status-neutral">
