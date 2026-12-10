@@ -224,10 +224,12 @@ code { font-family: var(--font-mono); color: var(--green-core); font-size: 0.88e
   justify-content: center;
   pointer-events: auto;
   opacity: 1;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 66%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 66%, rgba(0, 0, 0, 0) 100%);
 }
 .globe-backdrop canvas {
-  width: min(1120px, 100vw);
-  height: min(680px, 86vh);
+  width: min(1160px, 100vw);
+  height: min(560px, 76vh);
   display: block;
 }
 .hero-foreground {

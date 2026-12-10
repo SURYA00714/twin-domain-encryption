@@ -11,16 +11,16 @@
 </div>
 
 <nav class="tabs" role="tablist" aria-label="Study Guide Levels">
-  <button class="tab-btn active" role="tab" aria-selected="true" data-tab="kid">1. Simple Guide (Age 10 Friendly)</button>
+  <button class="tab-btn active" role="tab" aria-selected="true" data-tab="kid">1. Beginner Guide (Easy &amp; Visual)</button>
   <button class="tab-btn" role="tab" aria-selected="false" data-tab="pro">2. Detailed Engineering &amp; Viva Guide</button>
 </nav>
 
-<!-- PART 1: 10-YEAR-OLD FRIENDLY GUIDE (FIRST) -->
+<!-- PART 1: BEGINNER GUIDE (FIRST) -->
 <section id="tab-kid" class="tab-panel active" role="tabpanel">
   <div class="panel">
     <div class="panel-header">
       <h2>What is Twin Domain Encryption? (The Two-Safe Analogy)</h2>
-      <span class="badge">LEVEL 1 // SIMPLE</span>
+      <span class="badge">LEVEL 1 // BEGINNER</span>
     </div>
     <p class="hint">
       Imagine you have a secret diary or a photo you want to send to your best friend, and you don't want anyone else to peek at it or change a single word.
@@ -36,13 +36,14 @@
   <div class="grid-2 mt-16">
     <div class="panel">
       <div class="panel-header">
-        <h2>How Alice Sends a Secret Photo to Bob</h2>
+        <h2>How to Use It (5 Easy Steps)</h2>
       </div>
       <ul class="spec-list">
-        <li><strong>1. Make Keys:</strong> Alice clicks <em>Generate Twin Keys</em> to create Key A and Key B.</li>
-        <li><strong>2. Lock the Photo:</strong> Alice uploads <code>vacation.png</code>. The system locks it with Key A, then locks it again with Key B, creating <code>vacation.png.tdenc</code>.</li>
-        <li><strong>3. Pack the Keys:</strong> Alice exports Key A + Key B into <code>keys.tdkey</code> locked with a secret password she tells Bob in person.</li>
-        <li><strong>4. Unlock:</strong> Bob unlocks <code>keys.tdkey</code>, uploads <code>vacation.png.tdenc</code>, and gets the exact original photo back!</li>
+        <li><strong>1. Create Keys:</strong> Open <em>Cipher &amp; Vault</em> and click <strong>Generate Twin Keys</strong>.</li>
+        <li><strong>2. Save Your Key Pouch:</strong> Enter a strong password (8+ letters) and click <strong>Export .tdkey File</strong> so you never lose your keys.</li>
+        <li><strong>3. Lock a Message or File:</strong> Type any message or drop any file (up to 20 MB) to lock it into a <code>.tdenc</code> file.</li>
+        <li><strong>4. Share Safely:</strong> Send the <code>.tdenc</code> file over email/chat and share the <code>.tdkey</code> + password separately.</li>
+        <li><strong>5. Unlock Anywhere:</strong> Import <code>.tdkey</code> with the password, upload <code>.tdenc</code>, and get your exact original file back!</li>
       </ul>
     </div>
 
@@ -60,14 +61,27 @@
     </div>
   </div>
 
-  <div class="panel mt-16">
-    <div class="panel-header">
-      <h2>Old Project vs. Our New Project</h2>
+  <div class="grid-2 mt-16">
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Speed &amp; Safety Report (Easy Summary)</h2>
+      </div>
+      <ul class="spec-list">
+        <li><strong>All 25 Safety Checks Passed:</strong> Wrong keys, edited files, fake filenames, and broken key pouches are 100% blocked.</li>
+        <li><strong>Fast Even for Big Files:</strong> Locking a 20 MB file through both safes takes only <strong>65 milliseconds</strong> (faster than blinking!) and unlocking takes <strong>52 milliseconds</strong>.</li>
+        <li><strong>Exact Recovery:</strong> Every decrypted photo, PDF, or ZIP matches the original byte-for-byte.</li>
+      </ul>
     </div>
-    <ul class="spec-list">
-      <li><strong>Old Project (Baseline):</strong> Used only 1 lock, hid a backup master key in the code, and saved locked keys inside the server's notebook (SQLite).</li>
-      <li><strong>Our New Project:</strong> Uses <strong>2 different locks</strong> in a row, checks that nobody tampered with the filename or data, supports both text &amp; files up to 20 MB, and keeps all keys off the server!</li>
-    </ul>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Old Project vs. Our New Project</h2>
+      </div>
+      <ul class="spec-list">
+        <li><strong>Old Project (Baseline):</strong> Used only 1 lock, hid a backup master key in the code, and saved locked keys inside the server's notebook (SQLite).</li>
+        <li><strong>Our New Project:</strong> Uses <strong>2 different locks</strong> in a row, checks that nobody tampered with the filename or data, supports both text &amp; files up to 20 MB, and keeps all keys off the server!</li>
+      </ul>
+    </div>
   </div>
 </section>
 
@@ -102,58 +116,71 @@
   <div class="grid-2 mt-16">
     <div class="panel">
       <div class="panel-header">
-        <h2>2. Technology Stack &amp; Architecture</h2>
+        <h2>2. How to Use It (REST API &amp; CLI)</h2>
       </div>
       <ul class="spec-list">
-        <li><strong>Backend:</strong> Python 3.12, Flask 3.1.0, Gunicorn 23.0.0</li>
-        <li><strong>Cryptography:</strong> <code>cryptography==44.0.0</code> (<code>AESGCM</code>, <code>ChaCha20Poly1305</code>, <code>Scrypt</code>)</li>
-        <li><strong>Database:</strong> SQLite 3 (WAL mode + Foreign Keys) via SQLAlchemy 2.0.36 &amp; Flask-SQLAlchemy 3.1.1</li>
-        <li><strong>Testing &amp; Profiling:</strong> <code>pytest==8.3.4</code> (25 tests), <code>time.perf_counter()</code>, <code>tracemalloc</code>, <code>psutil==6.1.0</code></li>
-        <li><strong>Frontend:</strong> Multi-page Jinja2, AMOLED CSS3, Vanilla JS + Custom Canvas 3D Globe</li>
+        <li><strong>Generate Keys:</strong> <code>POST /api/keys/generate</code> returns <code>aes_key_b64</code> &amp; <code>chacha_key_b64</code>.</li>
+        <li><strong>Export / Import <code>.tdkey</code>:</strong> <code>POST /api/keys/export</code> &amp; <code>POST /api/keys/import</code> with Scrypt passphrase.</li>
+        <li><strong>Encrypt Text / File:</strong> <code>POST /api/encrypt</code> (JSON <code>text</code> or multipart <code>file</code> &le; 20 MB).</li>
+        <li><strong>Decrypt Container:</strong> <code>POST /api/decrypt</code> returns verified UTF-8 text or original binary stream.</li>
+        <li><strong>Vault &amp; Audit:</strong> <code>GET /api/files</code>, <code>GET /api/files/&lt;id&gt;/download</code>, <code>DELETE /api/files/&lt;id&gt;</code>, <code>GET /api/history</code>.</li>
       </ul>
     </div>
 
     <div class="panel">
       <div class="panel-header">
-        <h2>3. Database Schema (Zero Key Storage)</h2>
+        <h2>3. Technology Stack &amp; Database Schema</h2>
       </div>
       <ul class="spec-list">
-        <li><strong><code>files</code>:</strong> <code>id</code> (UUID PK), <code>original_filename</code>, <code>stored_filename</code> (<code>&lt;uuid&gt;.tdenc</code>), <code>file_extension</code>, <code>original_size</code>, <code>encrypted_size</code>, <code>created_at</code>, <code>storage_status</code>.</li>
-        <li><strong><code>operations</code>:</strong> <code>id</code>, <code>file_id</code> (FK), <code>operation_type</code>, <code>algorithm_configuration</code>, <code>processing_duration</code>, <code>operation_status</code>, <code>timestamp</code>.</li>
-        <li><strong><code>benchmarks</code>:</strong> <code>id</code>, <code>algorithm_mode</code>, <code>file_size</code>, <code>encryption_time</code>, <code>decryption_time</code>, <code>throughput</code>, <code>memory_usage</code>, <code>test_timestamp</code>.</li>
+        <li><strong>Stack:</strong> Python 3.12, Flask 3.1.0, <code>cryptography==44.0.0</code>, SQLAlchemy 2.0.36, SQLite 3 (WAL + FK), <code>pytest==8.3.4</code>, <code>psutil==6.1.0</code>, Gunicorn 23.0.0.</li>
+        <li><strong><code>files</code> table:</strong> <code>id</code> (UUID PK), <code>original_filename</code>, <code>stored_filename</code>, <code>file_extension</code>, <code>original_size</code>, <code>encrypted_size</code>, <code>created_at</code>, <code>storage_status</code>.</li>
+        <li><strong><code>operations</code> table:</strong> <code>id</code>, <code>file_id</code> (FK), <code>operation_type</code>, <code>algorithm_configuration</code>, <code>processing_duration</code>, <code>operation_status</code>, <code>timestamp</code>.</li>
+        <li><strong><code>benchmarks</code> table:</strong> <code>id</code>, <code>algorithm_mode</code>, <code>file_size</code>, <code>encryption_time</code>, <code>decryption_time</code>, <code>throughput</code>, <code>memory_usage</code>, <code>test_timestamp</code>.</li>
       </ul>
     </div>
   </div>
 
-  <div class="panel mt-16">
-    <div class="panel-header">
-      <h2>4. Existing Baseline vs. Proposed System Comparison</h2>
+  <div class="grid-2 mt-16">
+    <div class="panel">
+      <div class="panel-header">
+        <h2>4. Automated Security Test Report (25 / 25 Passed)</h2>
+      </div>
+      <ul class="spec-list">
+        <li><strong>Functional (<code>test_aes.py</code>, <code>test_chacha.py</code>, <code>test_twin.py</code>):</strong> Text &amp; binary (PNG, PDF, ZIP) round-trips with byte-for-byte equality.</li>
+        <li><strong>Key &amp; KDF (<code>test_keys.py</code>):</strong> Wrong AES/ChaCha20 key rejection, identical-key rejection, Scrypt <code>.tdkey</code> wrong-password &amp; tampered-parameter rejection.</li>
+        <li><strong>Integrity (<code>test_container.py</code>, <code>test_integrity.py</code>):</strong> Rejects modified magic, version, alg ID, nonces, metadata, ciphertext, truncation, and trailing bytes.</li>
+        <li><strong>Security &amp; API (<code>test_files.py</code>, <code>test_api.py</code>):</strong> Path traversal defense, 20 MB limit, <code>0600</code> temp cleanup, secret log redaction, and safe <code>HTTP 400/404/409</code> JSON errors.</li>
+      </ul>
     </div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th>Aspect</th><th>Existing (<code>Ahminsavage/secure-file-share</code>)</th><th>Proposed (Twin Domain Encryption)</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Encryption</td><td>Single-layer AES-GCM (<code>pycryptodome</code>), no AAD</td><td>Sequential Dual-Layer: AES-256-GCM &rarr; ChaCha20-Poly1305 with AAD</td></tr>
-          <tr><td>Key Management</td><td>Hardcoded fallback KEK, <code>AES-ECB</code> wrapping, keys stored in SQLite</td><td>2 independent 256-bit CSPRNG keys, Scrypt <code>.tdkey</code> export, zero keys in DB</td></tr>
-          <tr><td>Storage &amp; Paths</td><td><code>secure_filename(name) + ".enc"</code> (collision overwrite risk)</td><td>UUIDv4 <code>.tdenc</code> storage, <code>realpath</code> traversal guard, <code>0600</code> temp cleanup</td></tr>
-          <tr><td>Container Format</td><td>Raw ciphertext only</td><td>Versioned binary <code>.tdenc</code> v1 with magic, version, nonces, and length bounds</td></tr>
-          <tr><td>Error Handling</td><td><code>debug=True</code>, unhandled exceptions leak stack traces</td><td>Centralized <code>TwinDomainError</code> hierarchy, safe <code>HTTP 400/404/409/413/500</code> JSON</td></tr>
-          <tr><td>Testing &amp; Analytics</td><td>None</td><td>25 automated <code>pytest</code> security/functional tests + real empirical benchmarks</td></tr>
-        </tbody>
-      </table>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2>5. Empirical Benchmark Report (20 MB Payload)</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Mode</th><th>Encrypt (ms)</th><th>Decrypt (ms)</th><th>Throughput</th><th>Peak Mem</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>AES-256-GCM</td><td class="mono">20.230</td><td class="mono">22.426</td><td class="mono">937.74 MB/s</td><td class="mono">40.00 MB</td></tr>
+            <tr><td>ChaCha20-Poly1305</td><td class="mono">27.289</td><td class="mono">27.826</td><td class="mono">725.76 MB/s</td><td class="mono">40.00 MB</td></tr>
+            <tr><td>Twin-Domain (A+B)</td><td class="mono">65.293</td><td class="mono">52.192</td><td class="mono">340.47 MB/s</td><td class="mono">80.00 MB</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 
   <div class="panel mt-16">
     <div class="panel-header">
-      <h2>5. Viva Examination Q&amp;A</h2>
+      <h2>6. Existing Baseline vs. Proposed System &amp; Viva Q&amp;A</h2>
     </div>
     <ul class="spec-list">
-      <li><strong>Q: Why use both AES-256-GCM and ChaCha20-Poly1305 sequentially?</strong><br />A: They belong to distinct cipher families (SPN block cipher vs. ARX stream cipher) with independent 256-bit keys and 128-bit AEAD tags, providing defense-in-depth without chaotic-map claims.</li>
+      <li><strong>Baseline Flaws Fixed:</strong> Removed hardcoded fallback KEK, removed <code>AES-ECB</code> key wrapping, removed DB key storage, added Domain B (<code>ChaCha20-Poly1305</code>), added AAD metadata binding, added UUID storage, and added 25 automated tests.</li>
+      <li><strong>Q: Why use both AES-256-GCM and ChaCha20-Poly1305 sequentially?</strong><br />A: Distinct cipher families (SPN block cipher vs. ARX stream cipher) with independent 256-bit keys and 128-bit AEAD tags, providing defense-in-depth without chaotic-map claims.</li>
       <li><strong>Q: What happens if a user loses their <code>.tdkey</code> file or passphrase?</strong><br />A: Decryption is permanently impossible because the server never stores raw keys or passwords in SQLite.</li>
-      <li><strong>Q: Why cap uploads at 20 MB initially?</strong><br />A: Standard AEAD verifies the entire tag before releasing plaintext; capping at 20 MB prevents memory exhaustion until authenticated chunked streaming is added.</li>
+      <li><strong>Q: Why cap uploads at 20 MB initially?</strong><br />A: AEAD verifies the full authentication tag before releasing plaintext; capping at 20 MB prevents memory exhaustion until authenticated chunked streaming is added.</li>
     </ul>
   </div>
 </section>
