@@ -47,9 +47,10 @@ def create_app(config_object=Config) -> Flask:
         response.headers["Content-Security-Policy"] = "default-src 'self'"
         response.headers["Cache-Control"] = "no-store"
 
-        origin = request.headers.get("Origin")
+        origin = (request.headers.get("Origin") or "").rstrip("/")
         allowed = app.config.get("CORS_ALLOWED_ORIGINS", [])
-        if origin and origin in allowed:
+        is_vercel_app = origin.startswith("https://twin-domain-encryption") and origin.endswith(".vercel.app")
+        if origin and (origin in allowed or is_vercel_app):
             response.headers["Access-Control-Allow-Origin"] = origin
             response.headers["Vary"] = "Origin"
             response.headers["Access-Control-Allow-Methods"] = "GET, POST, DELETE, OPTIONS"
