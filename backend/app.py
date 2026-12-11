@@ -34,6 +34,11 @@ def create_app(config_object=Config) -> Flask:
     for bp in (ui_bp, keys_bp, encryption_bp, decryption_bp, files_bp, history_bp, analytics_bp):
         app.register_blueprint(bp)
 
+    @app.before_request
+    def handle_cors_preflight():
+        if request.method == "OPTIONS" and request.path.startswith("/api/"):
+            return ("", 204)
+
     @app.after_request
     def apply_security_headers(response):
         response.headers["X-Content-Type-Options"] = "nosniff"

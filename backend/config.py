@@ -42,9 +42,10 @@ class Config:
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
     CORS_ALLOWED_ORIGINS = [
-        origin.strip()
+        origin.strip().rstrip("/")
         for origin in os.getenv(
-            "CORS_ALLOWED_ORIGINS", "http://127.0.0.1:5000,http://localhost:5000"
+            "CORS_ALLOWED_ORIGINS",
+            "http://127.0.0.1:5000,http://localhost:5000,https://twin-domain-encryption.vercel.app",
         ).split(",")
         if origin.strip()
     ]
