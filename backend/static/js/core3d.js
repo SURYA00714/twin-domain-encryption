@@ -1,9 +1,9 @@
 /**
- * Large Half-Horizon 3D Dotted Globe with Real Continent Clusters & Network-Sharing Signals
- * - Real lat/lon continent bounding masks for recognizable Earth landmasses
- * - Pulsing country/hub signal beacons + animated 3D great-circle network arcs
- * - Tilted orbital ring + diagonal data-packet streaks
- * - Smooth bottom fade, drag-to-rotate with inertia, DPR <= 2, zero dependencies
+ * Large Half-Horizon 3D Dotted Earth Globe with Real Continent Polygons & Network Signals
+ * - 2,400 Fibonacci-lattice points tested once at startup against real Earth landmass polygons
+ * - Pulsing country network-sharing beacons + animated 3D great-circle arcs
+ * - Tilted orbital ring + diagonal data streaks + smooth bottom fade
+ * - Drag-to-rotate with inertia, click-to-pulse, DPR <= 2, zero dependencies
  */
 (() => {
   const canvas = document.getElementById("crypto-3d-canvas");
@@ -16,7 +16,7 @@
   let height = 0;
   let dpr = 1;
   let rotY = -0.35;
-  let rotX = 0.28;
+  let rotX = 0.25;
   let velY = 0.0022;
   let velX = 0;
   let dragging = false;
@@ -31,31 +31,44 @@
   sun.y /= sunLen;
   sun.z /= sunLen;
 
-  // Approximate continent lat/lon boxes (deg) for recognizable Earth dot-matrix
-  const CONTINENTS = [
+  // Simplified real Earth continent polygons [lat, lon] in degrees
+  const LAND_POLYGONS = [
     // North America
-    { latMin: 18, latMax: 68, lonMin: -162, lonMax: -58 },
+    [[70,-162],[71,-135],[69,-95],[62,-76],[53,-56],[45,-62],[40,-74],[30,-81],[25,-81],[28,-96],[20,-97],[16,-92],[10,-84],[9,-78],[16,-88],[21,-90],[22,-105],[32,-117],[48,-125],[58,-137],[61,-152],[65,-168]],
+    // Greenland
+    [[82,-35],[78,-18],[70,-22],[60,-44],[66,-54],[76,-68],[81,-55]],
     // South America
-    { latMin: -52, latMax: 12, lonMin: -80, lonMax: -36 },
-    // Europe
-    { latMin: 36, latMax: 70, lonMin: -10, lonMax: 42 },
+    [[11,-74],[10,-62],[5,-52],[0,-50],[-6,-35],[-15,-39],[-23,-42],[-34,-53],[-42,-65],[-54,-68],[-52,-74],[-40,-73],[-20,-70],[-5,-81],[4,-77]],
     // Africa
-    { latMin: -34, latMax: 35, lonMin: -17, lonMax: 50 },
+    [[36,-6],[37,10],[32,15],[31,32],[22,37],[12,44],[11,51],[2,45],[-10,40],[-25,35],[-34,25],[-34,18],[-20,13],[-6,12],[4,9],[5,-4],[10,-15],[21,-17]],
+    // Europe
+    [[36,-9],[43,-9],[44,-2],[49,-4],[54,8],[58,10],[62,5],[70,20],[69,32],[60,30],[55,20],[48,18],[44,12],[41,16],[38,15],[41,28],[45,29],[40,24],[38,22],[40,3],[36,-5]],
     // Asia
-    { latMin: 8, latMax: 72, lonMin: 42, lonMax: 145 },
+    [[42,28],[42,40],[45,48],[55,60],[68,68],[73,105],[70,145],[65,175],[55,160],[44,145],[40,130],[35,129],[30,122],[22,114],[16,108],[10,104],[2,103],[8,98],[16,96],[22,90],[15,80],[8,77],[20,72],[25,62],[26,56],[29,48],[22,39],[31,34],[36,36],[40,29]],
     // Australia
-    { latMin: -39, latMax: -12, lonMin: 114, lonMax: 153 },
+    [[-12,130],[-14,142],[-25,153],[-37,150],[-38,141],[-34,135],[-32,126],[-34,115],[-22,114],[-16,123]],
+    // UK & Japan & Madagascar accents
+    [[58,-6],[58,-2],[51,1],[50,-5],[54,-5]],
+    [[44,144],[40,141],[35,140],[33,130],[36,136],[41,140]],
+    [[-12,49],[-18,50],[-25,47],[-25,44],[-16,45]],
   ];
 
+  function pointInPoly(lat, lon, poly) {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const yi = poly[i][0], xi = poly[i][1];
+      const yj = poly[j][0], xj = poly[j][1];
+      const intersect =
+        yi > lat !== yj > lat &&
+        lon < ((xj - xi) * (lat - yi)) / (yj - yi + 1e-9) + xi;
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  }
+
   function isContinent(latDeg, lonDeg) {
-    for (const c of CONTINENTS) {
-      if (latDeg >= c.latMin && latDeg <= c.latMax && lonDeg >= c.lonMin && lonDeg <= c.lonMax) {
-        // Organic coastal noise
-        const edge =
-          Math.sin(latDeg * 0.22 + lonDeg * 0.14) +
-          0.6 * Math.cos(lonDeg * 0.19 - latDeg * 0.17);
-        return edge > -0.35;
-      }
+    for (const poly of LAND_POLYGONS) {
+      if (pointInPoly(latDeg, lonDeg, poly)) return true;
     }
     return false;
   }
@@ -70,8 +83,8 @@
     ];
   }
 
-  // Build 1600 Fibonacci sphere points tagged with real continent mask
-  const NUM_POINTS = 1600;
+  // 2,400 Fibonacci sphere points pre-tagged with real Earth continents
+  const NUM_POINTS = 2400;
   const goldenAngle = Math.PI * (3 - Math.sqrt(5));
   const points = [];
   for (let i = 0; i < NUM_POINTS; i++) {
@@ -85,9 +98,9 @@
     points.push({ x, y, z, isLand: isContinent(latDeg, lonDeg) });
   }
 
-  // Country network-sharing hubs (San Francisco, London, Mumbai, Tokyo, Sao Paulo, Sydney)
+  // Country network-sharing hubs
   const HUBS = [
-    { name: "US-WEST", vec: latLonToVec(37.7, -122.4) },
+    { name: "US-NYC", vec: latLonToVec(40.7, -74.0) },
     { name: "EU-LON", vec: latLonToVec(51.5, -0.1) },
     { name: "IN-BOM", vec: latLonToVec(19.1, 72.8) },
     { name: "JP-TYO", vec: latLonToVec(35.7, 139.7) },
@@ -95,7 +108,6 @@
     { name: "AU-SYD", vec: latLonToVec(-33.8, 151.2) },
   ];
 
-  // Network-sharing arcs between hubs
   const ARC_PAIRS = [
     [0, 1, 0.011, 0.0],
     [1, 2, 0.013, 0.25],
@@ -112,7 +124,6 @@
     return { p0, p1, p2, speed, offset };
   });
 
-  // Tilted orbital ring
   const ringPts = [];
   for (let i = 0; i < 108; i++) {
     const a = (i / 108) * Math.PI * 2;
@@ -123,7 +134,6 @@
     ]);
   }
 
-  // Diagonal shooting-star streaks
   const streaks = [
     { x: 0.12, y: 0.18, len: 95, speed: 0.0042, phase: 0.1 },
     { x: 0.86, y: 0.14, len: 75, speed: 0.0034, phase: 0.5 },
@@ -156,13 +166,12 @@
   function render(now) {
     ctx.clearRect(0, 0, width, height);
 
-    // Half-globe anchored at bottom horizon (matching reference screenshot)
     const radius = Math.min(width * 0.44, height * 0.88);
     const cx = width * 0.5;
     const cy = height * 0.96;
     const tSec = now * 0.001;
 
-    // Diagonal shooting-star data streaks
+    // Diagonal streaks
     for (const s of streaks) {
       const prog = (tSec * s.speed * 45 + s.phase) % 1.4;
       const sx = s.x * width - prog * 140;
@@ -183,7 +192,7 @@
       ctx.fill();
     }
 
-    // Outer atmospheric emerald halo
+    // Atmospheric rim glow
     const glow = ctx.createRadialGradient(
       cx + radius * 0.14,
       cy - radius * 0.36,
@@ -200,7 +209,7 @@
     ctx.arc(cx, cy, radius * 1.26, Math.PI, 0);
     ctx.fill();
 
-    // Globe sphere silhouette + bright horizon rim
+    // Globe sphere body
     const sphereGrad = ctx.createRadialGradient(
       cx + radius * 0.28,
       cy - radius * 0.45,
@@ -234,11 +243,11 @@
     ctx.lineWidth = 1.4;
     ctx.stroke();
 
-    // Dotted Continent Matrix
+    // Dotted Earth Continents
     for (let i = 0; i < NUM_POINTS; i++) {
       const p = points[i];
       const [x, y, z] = rotatePoint(p.x, p.y, p.z, rotX, rotY);
-      if (z < -0.04) continue;
+      if (z < -0.02) continue;
       const sx = cx + x * radius;
       const sy = cy + y * radius;
       if (sy > height + 6) continue;
@@ -248,17 +257,17 @@
       const intensity = Math.min(1, light * 0.85 + rim * 0.5 + pulse * 0.25);
 
       if (p.isLand) {
-        ctx.fillStyle = `rgba(0, 255, 102, ${(0.48 + intensity * 0.52).toFixed(2)})`;
+        ctx.fillStyle = `rgba(0, 255, 102, ${(0.58 + intensity * 0.42).toFixed(2)})`;
         ctx.beginPath();
-        ctx.arc(sx, sy, 1.85, 0, Math.PI * 2);
+        ctx.arc(sx, sy, 2.0, 0, Math.PI * 2);
         ctx.fill();
       } else {
-        ctx.fillStyle = `rgba(0, 255, 102, ${(0.08 + intensity * 0.22).toFixed(2)})`;
-        ctx.fillRect(sx - 0.75, sy - 0.75, 1.5, 1.5);
+        ctx.fillStyle = `rgba(0, 255, 102, ${(0.06 + intensity * 0.14).toFixed(2)})`;
+        ctx.fillRect(sx - 0.6, sy - 0.6, 1.2, 1.2);
       }
     }
 
-    // Pulsing Country Network-Sharing Signal Beacons
+    // Country Network Signal Beacons
     for (let h = 0; h < HUBS.length; h++) {
       const [hx, hy, hz] = rotatePoint(...HUBS[h].vec, rotX, rotY);
       if (hz < 0) continue;
@@ -280,7 +289,7 @@
       ctx.fill();
     }
 
-    // Animated Network-Sharing Great-Circle Arcs
+    // Animated Network Arcs
     for (const arc of ARC_PAIRS) {
       const [x0, y0, z0] = rotatePoint(...arc.p0, rotX, rotY);
       const [x1, y1, z1] = rotatePoint(...arc.p1, rotX, rotY);
