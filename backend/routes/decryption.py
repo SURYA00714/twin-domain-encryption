@@ -44,7 +44,10 @@ def decrypt_endpoint():
             "processing_duration": round(duration, 6),
         }
         if result.content_type == "text":
-            response_data["text"] = result.plaintext.decode("utf-8")
+            try:
+                response_data["text"] = result.plaintext.decode("utf-8")
+            except UnicodeDecodeError:
+                response_data["plaintext_b64"] = base64.b64encode(result.plaintext).decode("ascii")
         else:
             response_data["plaintext_b64"] = base64.b64encode(result.plaintext).decode("ascii")
         return success_response(response_data, 200)
