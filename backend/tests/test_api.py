@@ -35,6 +35,11 @@ def test_health_and_security_headers(client):
         assert ui_resp.status_code == 200
         assert b"TWIN_DOMAIN" in ui_resp.data
 
+    pdf_resp = test_client.get("/study-guide/pdf")
+    assert pdf_resp.status_code == 200
+    assert pdf_resp.data.startswith(b"%PDF-")
+    assert pdf_resp.data.count(b"/Type /Page") >= 10
+
     resp = test_client.get("/api/health")
     assert resp.status_code == 200
     body = resp.get_json()

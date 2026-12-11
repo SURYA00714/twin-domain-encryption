@@ -7,7 +7,10 @@
     <span class="overline-chip">COMPLETE PROJECT STUDY GUIDE</span>
     <h1>Twin Domain Encryption — Beginner to Viva</h1>
   </div>
-  <a href="/encrypt" class="btn btn-primary btn-pill">Try It Live &rarr;</a>
+  <div class="action-row">
+    <a href="/study-guide/pdf" class="btn btn-secondary btn-pill" download>Download 12-Page PDF Guide</a>
+    <a href="/encrypt" class="btn btn-primary btn-pill">Try It Live &rarr;</a>
+  </div>
 </div>
 
 <nav class="tabs" role="tablist" aria-label="Study Guide Levels">
@@ -76,6 +79,7 @@
     <div class="panel">
       <div class="panel-header">
         <h2>Old Project vs. Our New Project</h2>
+        <a href="/study-guide/pdf" class="btn btn-ghost btn-sm" download>Download PDF</a>
       </div>
       <ul class="spec-list">
         <li><strong>Old Project (Baseline):</strong> Used only 1 lock, hid a backup master key in the code, and saved locked keys inside the server's notebook (SQLite).</li>
@@ -175,6 +179,7 @@
   <div class="panel mt-16">
     <div class="panel-header">
       <h2>6. Existing Baseline vs. Proposed System &amp; Viva Q&amp;A</h2>
+      <a href="/study-guide/pdf" class="btn btn-ghost btn-sm" download>Download 12-Page PDF</a>
     </div>
     <ul class="spec-list">
       <li><strong>Baseline Flaws Fixed:</strong> Removed hardcoded fallback KEK, removed <code>AES-ECB</code> key wrapping, removed DB key storage, added Domain B (<code>ChaCha20-Poly1305</code>), added AAD metadata binding, added UUID storage, and added 25 automated tests.</li>

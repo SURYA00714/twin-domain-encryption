@@ -1,9 +1,8 @@
 /**
- * Large Half-Horizon 3D Dotted Earth Globe with Real Continent Polygons & Network Signals
- * - 2,400 Fibonacci-lattice points tested once at startup against real Earth landmass polygons
- * - Pulsing country network-sharing beacons + animated 3D great-circle arcs
- * - Tilted orbital ring + diagonal data streaks + smooth bottom fade
- * - Drag-to-rotate with inertia, click-to-pulse, DPR <= 2, zero dependencies
+ * Large Half-Horizon 3D Dotted Earth Globe with Closely-Arranged Continent Dots & Network Signals
+ * - Dense geographic lat/lon dot grid filtered strictly to Earth continents & countries
+ * - Zero wasted ocean dots -> crisp, unmistakable landmasses at 60 FPS
+ * - Pulsing country hub signal beacons + animated 3D great-circle arcs + orbital ring
  */
 (() => {
   const canvas = document.getElementById("crypto-3d-canvas");
@@ -31,26 +30,31 @@
   sun.y /= sunLen;
   sun.z /= sunLen;
 
-  // Simplified real Earth continent polygons [lat, lon] in degrees
+  // Refined continent & country polygons [lat, lon]
   const LAND_POLYGONS = [
-    // North America
-    [[70,-162],[71,-135],[69,-95],[62,-76],[53,-56],[45,-62],[40,-74],[30,-81],[25,-81],[28,-96],[20,-97],[16,-92],[10,-84],[9,-78],[16,-88],[21,-90],[22,-105],[32,-117],[48,-125],[58,-137],[61,-152],[65,-168]],
+    // North America (Alaska, Canada, USA, Mexico, Central America)
+    [[70,-163],[71,-155],[70,-135],[69,-105],[63,-92],[56,-88],[52,-80],[58,-76],[62,-72],[54,-56],[47,-53],[44,-64],[41,-70],[39,-75],[35,-76],[25,-80],[28,-83],[30,-88],[28,-96],[22,-98],[21,-87],[16,-88],[13,-84],[9,-78],[14,-92],[18,-103],[24,-108],[32,-117],[38,-123],[48,-125],[57,-136],[60,-148],[61,-162],[66,-167]],
     // Greenland
-    [[82,-35],[78,-18],[70,-22],[60,-44],[66,-54],[76,-68],[81,-55]],
+    [[82,-34],[79,-18],[70,-22],[60,-44],[67,-54],[76,-68],[81,-54]],
     // South America
-    [[11,-74],[10,-62],[5,-52],[0,-50],[-6,-35],[-15,-39],[-23,-42],[-34,-53],[-42,-65],[-54,-68],[-52,-74],[-40,-73],[-20,-70],[-5,-81],[4,-77]],
+    [[11,-74],[10,-62],[6,-53],[0,-49],[-6,-35],[-14,-39],[-23,-42],[-34,-53],[-42,-64],[-54,-67],[-53,-74],[-42,-74],[-25,-71],[-14,-76],[-5,-81],[4,-77]],
     // Africa
     [[36,-6],[37,10],[32,15],[31,32],[22,37],[12,44],[11,51],[2,45],[-10,40],[-25,35],[-34,25],[-34,18],[-20,13],[-6,12],[4,9],[5,-4],[10,-15],[21,-17]],
-    // Europe
-    [[36,-9],[43,-9],[44,-2],[49,-4],[54,8],[58,10],[62,5],[70,20],[69,32],[60,30],[55,20],[48,18],[44,12],[41,16],[38,15],[41,28],[45,29],[40,24],[38,22],[40,3],[36,-5]],
-    // Asia
-    [[42,28],[42,40],[45,48],[55,60],[68,68],[73,105],[70,145],[65,175],[55,160],[44,145],[40,130],[35,129],[30,122],[22,114],[16,108],[10,104],[2,103],[8,98],[16,96],[22,90],[15,80],[8,77],[20,72],[25,62],[26,56],[29,48],[22,39],[31,34],[36,36],[40,29]],
+    // Europe (Iberia, France, Central, Italy, Balkans, Scandinavia)
+    [[36,-9],[43,-9],[44,-2],[49,-4],[53,6],[56,8],[58,5],[63,6],[70,20],[70,30],[60,30],[54,20],[48,18],[45,14],[41,17],[38,15],[42,13],[44,9],[42,3],[37,-2]],
+    // UK & Ireland
+    [[58,-6],[58,-2],[51,1],[50,-5],[54,-5]],
+    // Asia (Russia, Middle East, India, China, SE Asia)
+    [[42,28],[42,40],[45,48],[55,58],[68,66],[73,102],[71,142],[66,174],[56,162],[45,143],[41,131],[35,129],[31,122],[22,114],[16,108],[9,105],[2,103],[8,98],[16,97],[22,91],[16,81],[8,77],[21,72],[25,62],[26,56],[29,48],[20,40],[13,44],[28,35],[36,36],[40,29]],
+    // Japan
+    [[44,144],[40,141],[35,140],[33,130],[36,136],[41,140]],
+    // Indonesia / Borneo / Sumatra
+    [[5,96],[-5,105],[-8,114],[-6,106]],
+    [[4,115],[1,118],[-3,115],[-2,110]],
+    // Madagascar
+    [[-12,49],[-18,50],[-25,47],[-25,44],[-16,45]],
     // Australia
     [[-12,130],[-14,142],[-25,153],[-37,150],[-38,141],[-34,135],[-32,126],[-34,115],[-22,114],[-16,123]],
-    // UK & Japan & Madagascar accents
-    [[58,-6],[58,-2],[51,1],[50,-5],[54,-5]],
-    [[44,144],[40,141],[35,140],[33,130],[36,136],[41,140]],
-    [[-12,49],[-18,50],[-25,47],[-25,44],[-16,45]],
   ];
 
   function pointInPoly(lat, lon, poly) {
@@ -83,19 +87,18 @@
     ];
   }
 
-  // 2,400 Fibonacci sphere points pre-tagged with real Earth continents
-  const NUM_POINTS = 2400;
-  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-  const points = [];
-  for (let i = 0; i < NUM_POINTS; i++) {
-    const y = 1 - (i / (NUM_POINTS - 1)) * 2;
-    const r = Math.sqrt(Math.max(0, 1 - y * y));
-    const theta = goldenAngle * i;
-    const x = Math.cos(theta) * r;
-    const z = Math.sin(theta) * r;
-    const latDeg = (Math.asin(-y) * 180) / Math.PI;
-    const lonDeg = (Math.atan2(z, x) * 180) / Math.PI;
-    points.push({ x, y, z, isLand: isContinent(latDeg, lonDeg) });
+  // Dense, closely-arranged geographic dot grid (filtered strictly to land!)
+  const landPoints = [];
+  const LAT_STEP = 2.4;
+  for (let lat = -60; lat <= 82; lat += LAT_STEP) {
+    const cosLat = Math.max(0.22, Math.cos((lat * Math.PI) / 180));
+    const lonStep = LAT_STEP / cosLat; // uniform physical spacing across latitudes
+    for (let lon = -180; lon < 180; lon += lonStep) {
+      if (isContinent(lat, lon)) {
+        const [x, y, z] = latLonToVec(lat, lon);
+        landPoints.push({ x, y, z });
+      }
+    }
   }
 
   // Country network-sharing hubs
@@ -209,7 +212,7 @@
     ctx.arc(cx, cy, radius * 1.26, Math.PI, 0);
     ctx.fill();
 
-    // Globe sphere body
+    // Globe sphere silhouette
     const sphereGrad = ctx.createRadialGradient(
       cx + radius * 0.28,
       cy - radius * 0.45,
@@ -243,9 +246,10 @@
     ctx.lineWidth = 1.4;
     ctx.stroke();
 
-    // Dotted Earth Continents
-    for (let i = 0; i < NUM_POINTS; i++) {
-      const p = points[i];
+    // Closely-arranged Earth Continent Dots
+    const dotSize = Math.max(1.5, radius * 0.0055);
+    for (let i = 0; i < landPoints.length; i++) {
+      const p = landPoints[i];
       const [x, y, z] = rotatePoint(p.x, p.y, p.z, rotX, rotY);
       if (z < -0.02) continue;
       const sx = cx + x * radius;
@@ -256,15 +260,10 @@
       const rim = Math.pow(1 - Math.max(0, z), 2.1);
       const intensity = Math.min(1, light * 0.85 + rim * 0.5 + pulse * 0.25);
 
-      if (p.isLand) {
-        ctx.fillStyle = `rgba(0, 255, 102, ${(0.58 + intensity * 0.42).toFixed(2)})`;
-        ctx.beginPath();
-        ctx.arc(sx, sy, 2.0, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        ctx.fillStyle = `rgba(0, 255, 102, ${(0.06 + intensity * 0.14).toFixed(2)})`;
-        ctx.fillRect(sx - 0.6, sy - 0.6, 1.2, 1.2);
-      }
+      ctx.fillStyle = `rgba(0, 255, 102, ${(0.52 + intensity * 0.48).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, dotSize, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     // Country Network Signal Beacons

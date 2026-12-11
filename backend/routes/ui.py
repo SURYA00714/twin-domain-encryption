@@ -1,6 +1,9 @@
-"""Multi-page web UI routes."""
+"""Multi-page web UI routes and downloadable Study Guide PDF."""
 
-from flask import Blueprint, render_template
+from io import BytesIO
+from flask import Blueprint, render_template, send_file
+
+from backend.services.pdf_guide import build_study_guide_pdf
 
 ui_bp = Blueprint("ui", __name__)
 
@@ -13,6 +16,17 @@ def landing():
 @ui_bp.get("/study-guide")
 def study_guide():
     return render_template("study_guide.html", active_page="study_guide")
+
+
+@ui_bp.get("/study-guide/pdf")
+def study_guide_pdf():
+    pdf_bytes = build_study_guide_pdf()
+    return send_file(
+        BytesIO(pdf_bytes),
+        as_attachment=True,
+        download_name="Twin_Domain_Encryption_Study_Guide.pdf",
+        mimetype="application/pdf",
+    )
 
 
 @ui_bp.get("/encrypt")
