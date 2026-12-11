@@ -7,7 +7,19 @@ from dotenv import load_dotenv
 load_dotenv()
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-INSTANCE_DIR = os.path.join(BASE_DIR, "instance")
+IS_SERVERLESS = os.getenv("VERCEL") == "1"
+INSTANCE_DIR = "/tmp/instance" if IS_SERVERLESS else os.path.join(BASE_DIR, "instance")
+
+
+def _normalize_database_url(raw_url: str | None) -> str:
+    """Normalize PostgreSQL URLs for SQLAlchemy 2.0 + psycopg3."""
+    if not raw_url:
+        return f"sqlite:///{os.path.join(INSTANCE_DIR, 'twin_domain.db')}"
+    if raw_url.startswith("postgres://"):
+        return raw_url.replace("postgres://", "postgresql+psycopg://", 1)
+    if raw_url.startswith("postgresql://"):
+        return raw_url.replace("postgresql://", "postgresql+psycopg://", 1)
+    return raw_url
 
 
 class Config:
@@ -17,15 +29,16 @@ class Config:
     MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "20"))
     MAX_CONTENT_LENGTH = MAX_UPLOAD_MB * 1024 * 1024
 
-    STORAGE_DIR = os.path.abspath(
-        os.getenv("STORAGE_DIR", os.path.join(BASE_DIR, "backend", "storage"))
+    DEFAULT_STORAGE = (
+        "/tmp/twin_domain_storage"
+        if IS_SERVERLESS
+        else os.path.join(BASE_DIR, "backend", "storage")
     )
+    STORAGE_DIR = os.path.abspath(os.getenv("STORAGE_DIR", DEFAULT_STORAGE))
     ENCRYPTED_DIR = os.path.join(STORAGE_DIR, "encrypted")
     TEMP_DIR = os.path.join(STORAGE_DIR, "temporary")
 
-    SQLALCHEMY_DATABASE_URI = os.getenv(
-        "DATABASE_URL", f"sqlite:///{os.path.join(INSTANCE_DIR, 'twin_domain.db')}"
-    )
+    SQLALCHEMY_DATABASE_URI = _normalize_database_url(os.getenv("DATABASE_URL"))
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
     CORS_ALLOWED_ORIGINS = [
