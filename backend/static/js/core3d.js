@@ -246,8 +246,9 @@
     ctx.lineWidth = 1.4;
     ctx.stroke();
 
-    // Closely-arranged Earth Continent Dots
+    // Closely-arranged Earth Continent Dots (batched into 3 brightness buckets for 60 FPS)
     const dotSize = Math.max(1.5, radius * 0.0055);
+    const buckets = [[], [], []];
     for (let i = 0; i < landPoints.length; i++) {
       const p = landPoints[i];
       const [x, y, z] = rotatePoint(p.x, p.y, p.z, rotX, rotY);
@@ -259,10 +260,24 @@
       const light = Math.max(0, x * sun.x + y * sun.y + z * sun.z);
       const rim = Math.pow(1 - Math.max(0, z), 2.1);
       const intensity = Math.min(1, light * 0.85 + rim * 0.5 + pulse * 0.25);
-
-      ctx.fillStyle = `rgba(0, 255, 102, ${(0.52 + intensity * 0.48).toFixed(2)})`;
+      const bIdx = intensity > 0.65 ? 2 : intensity > 0.32 ? 1 : 0;
+      buckets[bIdx].push(sx, sy);
+    }
+    const bucketColors = [
+      "rgba(0, 255, 102, 0.48)",
+      "rgba(0, 255, 102, 0.74)",
+      "rgba(0, 255, 102, 0.98)",
+    ];
+    for (let b = 0; b < 3; b++) {
+      const coords = buckets[b];
+      if (!coords.length) continue;
+      ctx.fillStyle = bucketColors[b];
       ctx.beginPath();
-      ctx.arc(sx, sy, dotSize, 0, Math.PI * 2);
+      for (let k = 0; k < coords.length; k += 2) {
+        const sx = coords[k], sy = coords[k + 1];
+        ctx.moveTo(sx + dotSize, sy);
+        ctx.arc(sx, sy, dotSize, 0, Math.PI * 2);
+      }
       ctx.fill();
     }
 

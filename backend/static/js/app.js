@@ -79,7 +79,7 @@ async function checkHealth() {
   const text = $("health-text");
   if (!pill || !text) return;
   try {
-    const res = await fetch(apiUrl("/api/health");
+    const res = await fetch(apiUrl("/api/health"));
     const json = await res.json();
     if (res.ok) {
       pill.className = "status-pill status-ok";
@@ -133,7 +133,7 @@ $("chacha-key")?.addEventListener("input", updateKeyPill);
 /* Key Vault */
 $("btn-gen-keys")?.addEventListener("click", () =>
   withLoading($("btn-gen-keys"), async () => {
-    const res = await fetch(apiUrl("/api/keys/generate", { method: "POST" });
+    const res = await fetch(apiUrl("/api/keys/generate"), { method: "POST" });
     const json = await res.json();
     if (!res.ok) return notify(json.error?.message || "Key generation failed.", "err");
     $("aes-key").value = json.data.aes_key_b64;
@@ -148,7 +148,7 @@ $("btn-export-key")?.addEventListener("click", () =>
     const { aes_key_b64, chacha_key_b64 } = getKeys();
     const password = $("key-password").value;
     if (!aes_key_b64 || !chacha_key_b64) return notify("Generate or enter keys first.", "err");
-    const res = await fetch(apiUrl("/api/keys/export", {
+    const res = await fetch(apiUrl("/api/keys/export"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ aes_key_b64, chacha_key_b64, password }),
@@ -176,7 +176,7 @@ $("btn-import-key")?.addEventListener("click", () =>
     const fd = new FormData();
     fd.append("key_package", file);
     fd.append("password", password);
-    const res = await fetch(apiUrl("/api/keys/import", { method: "POST", body: fd });
+    const res = await fetch(apiUrl("/api/keys/import"), { method: "POST", body: fd });
     const json = await res.json();
     if (!res.ok) return notify(json.error?.message || "Import failed.", "err");
     $("aes-key").value = json.data.aes_key_b64;
@@ -195,7 +195,7 @@ $("btn-encrypt-text")?.addEventListener("click", () =>
     const { aes_key_b64, chacha_key_b64 } = getKeys();
     if (aes_key_b64 && chacha_key_b64) Object.assign(body, { aes_key_b64, chacha_key_b64 });
 
-    const res = await fetch(apiUrl("/api/encrypt", {
+    const res = await fetch(apiUrl("/api/encrypt"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
@@ -220,7 +220,7 @@ $("btn-decrypt-text")?.addEventListener("click", () =>
     const container_b64 = $("cipher-b64").value.trim();
     const { aes_key_b64, chacha_key_b64 } = getKeys();
     if (!container_b64) return notify("Paste a .tdenc container first.", "err");
-    const res = await fetch(apiUrl("/api/decrypt", {
+    const res = await fetch(apiUrl("/api/decrypt"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ container_b64, aes_key_b64, chacha_key_b64 }),
@@ -268,7 +268,7 @@ $("btn-upload-file")?.addEventListener("click", () =>
       fd.append("aes_key_b64", aes_key_b64);
       fd.append("chacha_key_b64", chacha_key_b64);
     }
-    const res = await fetch(apiUrl("/api/files/upload", { method: "POST", body: fd });
+    const res = await fetch(apiUrl("/api/files/upload"), { method: "POST", body: fd });
     const json = await res.json();
     if (!res.ok) return notify(json.error?.message || "Upload failed.", "err");
 
@@ -295,7 +295,7 @@ $("btn-decrypt-file")?.addEventListener("click", () =>
     fd.append("aes_key_b64", aes_key_b64);
     fd.append("chacha_key_b64", chacha_key_b64);
 
-    const res = await fetch(apiUrl("/api/decrypt", { method: "POST", body: fd });
+    const res = await fetch(apiUrl("/api/decrypt"), { method: "POST", body: fd });
     if (!res.ok) {
       const err = await res.json();
       $("file-dec-status").textContent = `Rejected: ${err.error?.message}`;
@@ -320,7 +320,7 @@ $("btn-decrypt-file")?.addEventListener("click", () =>
 async function refreshFiles() {
   const tbody = $("files-tbody");
   if (!tbody) return;
-  const res = await fetch(apiUrl("/api/files");
+  const res = await fetch(apiUrl("/api/files"));
   const json = await res.json();
   const files = json.data?.files || [];
   if (!files.length) {
@@ -377,7 +377,7 @@ $("modal-confirm")?.addEventListener("click", async () => {
   if (!pendingDeleteId) return;
   const id = pendingDeleteId;
   closeDeleteModal();
-  const res = await fetch(apiUrl(`/api/files/${id}`, { method: "DELETE" });
+  const res = await fetch(apiUrl(`/api/files/${id}`), { method: "DELETE" });
   if (res.ok) {
     notify("Encrypted file deleted.");
     refreshFiles();
@@ -391,7 +391,7 @@ async function loadBenchmarks() {
   const tbody = $("bench-tbody");
   const chart = $("bench-chart");
   if (!tbody || !chart) return;
-  const res = await fetch(apiUrl("/api/analytics");
+  const res = await fetch(apiUrl("/api/analytics"));
   const json = await res.json();
   const rows = json.data?.benchmarks || [];
   if (!rows.length) {
@@ -437,7 +437,7 @@ async function loadBenchmarks() {
 
 async function runBenchmark(sizes, btn) {
   await withLoading(btn, async () => {
-    const res = await fetch(apiUrl("/api/analytics/benchmark", {
+    const res = await fetch(apiUrl("/api/analytics/benchmark"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ sizes }),
@@ -454,7 +454,7 @@ $("btn-bench-full")?.addEventListener("click", () => runBenchmark([10240, 102400
 async function loadHistory() {
   const tbody = $("history-tbody");
   if (!tbody) return;
-  const res = await fetch(apiUrl("/api/history?limit=25");
+  const res = await fetch(apiUrl("/api/history?limit=25"));
   const json = await res.json();
   const rows = json.data?.history || [];
   if (!rows.length) {
