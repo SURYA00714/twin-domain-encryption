@@ -1,9 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/api/index.py"
-    }
-  ]
+  "buildCommand": "pip install -r backend/requirements.txt && python3 scripts/build_vercel_frontend.py",
+  "outputDirectory": "dist",
+  "cleanUrls": true
 }

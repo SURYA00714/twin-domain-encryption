@@ -9,6 +9,10 @@
 *.key
 *.pem
 
+# Build / Vercel static output
+dist/
+.vercel/
+
 # Virtual environments
 .venv/
 venv/

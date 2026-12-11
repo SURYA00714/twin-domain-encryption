@@ -49,6 +49,7 @@ def create_app(config_object=Config) -> Flask:
             response.headers["Vary"] = "Origin"
             response.headers["Access-Control-Allow-Methods"] = "GET, POST, DELETE, OPTIONS"
             response.headers["Access-Control-Allow-Headers"] = "Content-Type"
+            response.headers["Access-Control-Expose-Headers"] = "Content-Disposition"
         return response
 
     @app.errorhandler(TwinDomainError)
