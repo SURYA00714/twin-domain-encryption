@@ -41,26 +41,17 @@ Neither SQLite nor Neon PostgreSQL **ever** stores raw encryption keys (`aes_key
 
 ---
 
-## 4. Step 3 — Deploy Frontend Only on Vercel (`vercel` CLI)
+## 4. Step 3 — Deploy Frontend Only on Vercel (Website Dashboard)
 
-`vercel.json` runs `scripts/build_vercel_frontend.py` to export the static multi-page UI into `dist/` and inject your Render backend URL.
+`vercel.json` automatically runs `scripts/build_vercel_frontend.py` to export the static multi-page UI into `dist/` and inject your Render backend URL.
 
-1. Install & link Vercel CLI:
-   ```bash
-   npm i -g vercel
-   vercel login
-   vercel link
-   ```
-2. Set your Render backend URL in Vercel Environment Variables:
-   ```bash
-   vercel env add RENDER_BACKEND_URL production
-   # Enter: https://twin-domain-api.onrender.com
-   ```
-3. Deploy frontend to production:
-   ```bash
-   vercel --prod
-   ```
-4. Copy your Vercel URL (`https://your-frontend.vercel.app`) and paste it into `CORS_ALLOWED_ORIGINS` on Render!
+1. Go to **vercel.com/new** -> **Import Git Repository** -> select `SURYA00714/twin-domain-encryption`.
+2. Leave **Framework Preset** as `Other` (Vercel reads `vercel.json` automatically: Build Command + Output Directory `dist`).
+3. Open **Environment Variables** and add:
+   - **Name**: `RENDER_BACKEND_URL`
+   - **Value**: `https://twin-domain-api.onrender.com` *(your exact Render Web Service URL, no trailing slash)*
+4. Click **Deploy**.
+5. Copy your Vercel URL (e.g. `https://twin-domain-encryption.vercel.app`) and add it to `CORS_ALLOWED_ORIGINS` on Render!
 
 ---
 
