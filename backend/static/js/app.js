@@ -479,34 +479,27 @@ refreshFiles();
 loadBenchmarks();
 loadHistory();
 
-/* Left-Side Collapsible Navigation Panel (Zero Auto-Shut Bug, Desktop + Mobile Topbar) */
+/* Left-Side Collapsible Navigation Panel (Single Unified Left Handle for Desktop + Mobile) */
 (() => {
   const zone = $("side-nav-zone");
   const toggle = $("side-nav-toggle");
-  const mobileToggle = $("nav-mobile-menu");
   const closeBtn = $("side-nav-close");
   const backdrop = $("side-nav-backdrop");
   const nav = $("side-nav");
-  if (!zone || !nav) return;
+  if (!zone || !toggle || !nav) return;
 
   function setOpen(open) {
     zone.classList.toggle("is-open", open);
-    toggle?.setAttribute("aria-expanded", String(open));
-    mobileToggle?.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-expanded", String(open));
     nav.setAttribute("aria-hidden", String(!open));
   }
 
-  toggle?.addEventListener("click", (e) => {
+  toggle.addEventListener("click", (e) => {
     e.stopPropagation();
     setOpen(!zone.classList.contains("is-open"));
   });
 
-  mobileToggle?.addEventListener("click", (e) => {
-    e.stopPropagation();
-    setOpen(!zone.classList.contains("is-open"));
-  });
-
-  if (toggle && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
     toggle.addEventListener("mouseenter", () => setOpen(true));
   }
 

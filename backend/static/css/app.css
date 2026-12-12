@@ -55,8 +55,6 @@ code { font-family: var(--font-mono); color: var(--green-core); font-size: 0.88e
   justify-content: space-between;
   gap: 12px;
 }
-.nav-left { display: flex; align-items: center; gap: 10px; }
-.nav-menu-btn { display: none; }
 .brand { display: flex; align-items: center; gap: 12px; color: var(--text-main); }
 .brand-glyph {
   font-family: var(--font-mono);
@@ -651,7 +649,6 @@ td.mono { font-family: var(--font-mono); font-size: 0.79rem; }
 /* Mobile & Tablet Responsive Enhancements (320px - 768px) */
 @media (max-width: 768px) {
   .nav-inner { padding: 10px 14px; }
-  .nav-menu-btn { display: inline-flex; min-height: 38px; padding: 6px 10px; }
   .brand-text small { display: none; }
   .brand-text strong { font-size: 0.88rem; }
   .page-container { padding: 16px 14px 48px; }
@@ -667,8 +664,16 @@ td.mono { font-family: var(--font-mono); font-size: 0.79rem; }
   .input-group { flex-wrap: wrap; }
   .input-group input { flex: 1 1 100%; }
 
-  /* Hide floating side handle on mobile; use clean topbar MENU button instead */
-  .side-nav-handle { display: none; }
+  /* Compact left-edge handle on mobile (never overlaps bottom content) */
+  .side-nav-handle {
+    top: 84px;
+    left: 0;
+    transform: none;
+    padding: 10px 5px;
+    gap: 6px;
+  }
+  .handle-bars { height: 14px; }
+  .handle-label { font-size: 0.58rem; }
   .side-nav { width: min(290px, 84vw); }
   .toast-container { left: 14px; right: 14px; bottom: 16px; max-width: none; }
 }
