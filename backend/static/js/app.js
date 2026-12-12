@@ -479,16 +479,14 @@ refreshFiles();
 loadBenchmarks();
 loadHistory();
 
-/* Left-Side Collapsible Navigation Panel (Cursor + Click + Escape) */
+/* Left-Side Collapsible Navigation Panel (Zero Auto-Shut Bug, Touch + Desktop) */
 (() => {
   const zone = $("side-nav-zone");
   const toggle = $("side-nav-toggle");
   const closeBtn = $("side-nav-close");
+  const backdrop = $("side-nav-backdrop");
   const nav = $("side-nav");
   if (!zone || !toggle || !nav) return;
-
-  let pinned = false;
-  let closeTimer = null;
 
   function setOpen(open) {
     zone.classList.toggle("is-open", open);
@@ -496,34 +494,22 @@ loadHistory();
     nav.setAttribute("aria-hidden", String(!open));
   }
 
-  toggle.addEventListener("click", () => {
-    pinned = true;
-    setOpen(true);
+  toggle.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isOpen = zone.classList.contains("is-open");
+    setOpen(!isOpen);
   });
 
-  toggle.addEventListener("mouseenter", () => {
-    clearTimeout(closeTimer);
-    setOpen(true);
-  });
+  // Only open on hover for fine-pointer desktops; never auto-shut on handle leave
+  if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    toggle.addEventListener("mouseenter", () => setOpen(true));
+  }
 
-  zone.addEventListener("mouseleave", () => {
-    if (!pinned) {
-      closeTimer = setTimeout(() => setOpen(false), 180);
-    }
-  });
-
-  zone.addEventListener("mouseenter", () => {
-    clearTimeout(closeTimer);
-  });
-
-  closeBtn?.addEventListener("click", () => {
-    pinned = false;
-    setOpen(false);
-  });
+  backdrop?.addEventListener("click", () => setOpen(false));
+  closeBtn?.addEventListener("click", () => setOpen(false));
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && zone.classList.contains("is-open")) {
-      pinned = false;
       setOpen(false);
     }
   });

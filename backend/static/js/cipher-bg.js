@@ -23,9 +23,10 @@
   function initGrid() {
     width = window.innerWidth;
     height = Math.min(window.innerHeight, 760);
+    const activeColWidth = width < 768 ? 32 : colWidth;
     canvas.width = width;
     canvas.height = height;
-    const cols = Math.ceil(width / colWidth);
+    const cols = Math.ceil(width / activeColWidth);
     // Pre-seed across top rows so cipher streams are immediately visible on load
     drops = Array.from({ length: cols }, () => Math.floor(Math.random() * 18));
     ctx.font = `600 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;

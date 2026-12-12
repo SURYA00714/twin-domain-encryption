@@ -145,7 +145,8 @@
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const maxDpr = window.innerWidth < 768 ? 1.5 : 2;
+    dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
     width = rect.width;
     height = rect.height;
     canvas.width = Math.max(1, Math.floor(width * dpr));
@@ -352,19 +353,25 @@
     lastX = e.clientX;
     lastY = e.clientY;
     pulse = 1;
+    if (canvas.setPointerCapture) {
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    }
   });
-  window.addEventListener("pointermove", (e) => {
+  canvas.addEventListener("pointermove", (e) => {
     if (!dragging) return;
     const dx = e.clientX - lastX;
     const dy = e.clientY - lastY;
-    velY = dx * 0.004;
-    velX = dy * 0.003;
+    velY = dx * 0.005;
+    velX = dy * 0.004;
     rotY += velY;
     rotX = Math.max(-0.5, Math.min(0.65, rotX + velX));
     lastX = e.clientX;
     lastY = e.clientY;
   });
-  window.addEventListener("pointerup", () => { dragging = false; });
+  const stopDrag = () => { dragging = false; };
+  canvas.addEventListener("pointerup", stopDrag);
+  canvas.addEventListener("pointercancel", stopDrag);
+  window.addEventListener("pointerup", stopDrag);
   window.addEventListener("resize", resize);
   window.addEventListener("pagehide", () => {
     if (rafId) cancelAnimationFrame(rafId);
