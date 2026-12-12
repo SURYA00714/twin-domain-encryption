@@ -53,8 +53,10 @@ code { font-family: var(--font-mono); color: var(--green-core); font-size: 0.88e
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
 }
+.nav-left { display: flex; align-items: center; gap: 10px; }
+.nav-menu-btn { display: none; }
 .brand { display: flex; align-items: center; gap: 12px; color: var(--text-main); }
 .brand-glyph {
   font-family: var(--font-mono);
@@ -237,7 +239,7 @@ code { font-family: var(--font-mono); color: var(--green-core); font-size: 0.88e
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  pointer-events: auto;
+  pointer-events: none;
   opacity: 1;
   -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 66%, rgba(0, 0, 0, 0) 100%);
   mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 66%, rgba(0, 0, 0, 0) 100%);
@@ -246,10 +248,8 @@ code { font-family: var(--font-mono); color: var(--green-core); font-size: 0.88e
   width: min(1160px, 100vw);
   height: min(560px, 76vh);
   display: block;
-  touch-action: none;
-  cursor: grab;
+  pointer-events: none;
 }
-.globe-backdrop canvas:active { cursor: grabbing; }
 .hero-foreground {
   position: relative;
   z-index: 2;
@@ -650,14 +650,16 @@ td.mono { font-family: var(--font-mono); font-size: 0.79rem; }
 
 /* Mobile & Tablet Responsive Enhancements (320px - 768px) */
 @media (max-width: 768px) {
-  .nav-inner { padding: 12px 14px; }
+  .nav-inner { padding: 10px 14px; }
+  .nav-menu-btn { display: inline-flex; min-height: 38px; padding: 6px 10px; }
   .brand-text small { display: none; }
-  .page-container { padding: 20px 14px 76px; }
+  .brand-text strong { font-size: 0.88rem; }
+  .page-container { padding: 16px 14px 48px; }
 
-  .hero-stage { min-height: 78vh; padding: 32px 0 24px; }
+  .hero-stage { min-height: 76vh; padding: 24px 0 24px; }
   .conicorn-copy { padding: 14px 10px; }
   .conicorn-actions .btn { width: 100%; min-height: 46px; }
-  .globe-backdrop canvas { height: min(400px, 54vh); }
+  .globe-backdrop canvas { height: min(380px, 52vh); }
 
   .btn, .tab-btn, .side-link { min-height: 44px; }
   .pipe-arrow { display: none; }
@@ -665,21 +667,8 @@ td.mono { font-family: var(--font-mono); font-size: 0.79rem; }
   .input-group { flex-wrap: wrap; }
   .input-group input { flex: 1 1 100%; }
 
-  /* Thumb-reachable floating MENU pill on mobile */
-  .side-nav-handle {
-    top: auto;
-    bottom: 18px;
-    left: 14px;
-    transform: none;
-    flex-direction: row;
-    border-left: 1px solid var(--border-bright);
-    border-radius: 9999px;
-    padding: 10px 16px;
-    min-height: 44px;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.85);
-  }
-  .handle-bars { width: 14px; height: 3px; }
-  .handle-label { writing-mode: horizontal-tb; letter-spacing: 0.1em; font-size: 0.72rem; }
+  /* Hide floating side handle on mobile; use clean topbar MENU button instead */
+  .side-nav-handle { display: none; }
   .side-nav { width: min(290px, 84vw); }
-  .toast-container { left: 14px; right: 14px; bottom: 72px; max-width: none; }
+  .toast-container { left: 14px; right: 14px; bottom: 16px; max-width: none; }
 }

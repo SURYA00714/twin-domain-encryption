@@ -87,6 +87,17 @@
       </ul>
     </div>
   </div>
+
+  <div class="panel mt-16">
+    <div class="panel-header">
+      <h2>What Happens If a Hacker Tries to Cheat?</h2>
+    </div>
+    <ul class="spec-list">
+      <li><strong>Changes 1 letter in the locked file:</strong> The magic seal (AEAD tag) breaks immediately and the app refuses to open it (<code>HTTP 409</code>).</li>
+      <li><strong>Tries a fake filename like <code>../../etc/passwd</code>:</strong> The path guard strips the folders and stores the locked file under a random ID (UUID) instead.</li>
+      <li><strong>Breaks into the server database:</strong> They only see filenames and timestamps—zero keys and zero passwords are ever stored there.</li>
+    </ul>
+  </div>
 </section>
 
 <!-- PART 2: DETAILED ENGINEERING & VIVA GUIDE (SECOND) -->
@@ -187,6 +198,32 @@
       <li><strong>Q: What happens if a user loses their <code>.tdkey</code> file or passphrase?</strong><br />A: Decryption is permanently impossible because the server never stores raw keys or passwords in SQLite.</li>
       <li><strong>Q: Why cap uploads at 20 MB initially?</strong><br />A: AEAD verifies the full authentication tag before releasing plaintext; capping at 20 MB prevents memory exhaustion until authenticated chunked streaming is added.</li>
     </ul>
+  </div>
+
+  <div class="grid-2 mt-16">
+    <div class="panel">
+      <div class="panel-header">
+        <h2>7. Module-by-Module Code Map</h2>
+      </div>
+      <ul class="spec-list">
+        <li><code>backend/crypto/aes_engine.py</code> &amp; <code>chacha_engine.py</code>: Independent AEAD cipher stages.</li>
+        <li><code>backend/crypto/twin_engine.py</code>: Sequential <code>A &rarr; B</code> encryption &amp; reverse <code>B &rarr; A</code> decryption.</li>
+        <li><code>backend/crypto/key_manager.py</code>: CSPRNG keygen + Scrypt <code>.tdkey</code> export/import.</li>
+        <li><code>backend/crypto/container_format.py</code>: Versioned big-endian <code>.tdenc</code> v1 struct (no <code>pickle</code>).</li>
+        <li><code>backend/services/</code>: <code>file_service.py</code>, <code>storage_service.py</code>, <code>integrity.py</code>, <code>benchmark.py</code>, <code>pdf_guide.py</code>.</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2>8. Production Split Deployment Stack</h2>
+      </div>
+      <ul class="spec-list">
+        <li><strong>Frontend (Vercel CDN):</strong> Static multi-page build (<code>dist/</code>) via <code>scripts/build_vercel_frontend.py</code>.</li>
+        <li><strong>Backend (Render Web Service):</strong> Gunicorn + Flask WSGI (<code>app:app</code>) with strict CORS + TLS.</li>
+        <li><strong>Database (Neon PostgreSQL):</strong> Serverless Postgres via <code>psycopg[binary]</code> + <code>pool_pre_ping</code>; zero keys or plaintext stored.</li>
+      </ul>
+    </div>
   </div>
 </section>
 {% endblock %}

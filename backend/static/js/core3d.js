@@ -335,43 +335,12 @@
       }
     }
 
-    if (!dragging && !reducedMotion) {
-      rotY += velY;
-      rotX += velX;
-      velX *= 0.94;
-      velY = velY * 0.98 + 0.0022 * 0.02;
-    }
-    if (pulse > 0.01) pulse *= 0.92;
-
     if (!reducedMotion) {
+      rotY += 0.0045;
       rafId = requestAnimationFrame(render);
     }
   }
 
-  canvas.addEventListener("pointerdown", (e) => {
-    dragging = true;
-    lastX = e.clientX;
-    lastY = e.clientY;
-    pulse = 1;
-    if (canvas.setPointerCapture) {
-      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
-    }
-  });
-  canvas.addEventListener("pointermove", (e) => {
-    if (!dragging) return;
-    const dx = e.clientX - lastX;
-    const dy = e.clientY - lastY;
-    velY = dx * 0.005;
-    velX = dy * 0.004;
-    rotY += velY;
-    rotX = Math.max(-0.5, Math.min(0.65, rotX + velX));
-    lastX = e.clientX;
-    lastY = e.clientY;
-  });
-  const stopDrag = () => { dragging = false; };
-  canvas.addEventListener("pointerup", stopDrag);
-  canvas.addEventListener("pointercancel", stopDrag);
-  window.addEventListener("pointerup", stopDrag);
   window.addEventListener("resize", resize);
   window.addEventListener("pagehide", () => {
     if (rafId) cancelAnimationFrame(rafId);
